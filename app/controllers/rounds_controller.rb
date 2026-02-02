@@ -1,0 +1,74 @@
+class RoundsController < ApplicationController
+  before_action :authenticate_user!
+  before_action :set_league, only: [ :new, :create ]
+  before_action :set_round, only: [ :show, :search ]
+  before_action :require_membership, only: [ :show, :search ]
+  before_action :require_admin, only: [ :new, :create ]
+
+  def show
+    @league = @round.league
+    @submissions = @round.submissions.includes(:user, :votes)
+    @my_submission = @round.submissions.find_by(user: current_user)
+    @search_results = []
+  end
+
+  def search
+    @league = @round.league
+    @submissions = @round.submissions.includes(:user, :votes)
+    @my_submission = @round.submissions.find_by(user: current_user)
+    @query = params[:q]
+    @search_results = []
+
+    if @query.present?
+      @search_results = YoutubeService.new.search(@query)
+    end
+
+    respond_to do |format|
+      format.turbo_stream
+      format.html { render :show }
+    end
+  end
+
+  def new
+    @round = @league.rounds.build
+    @round.round_number = (@league.rounds.maximum(:round_number) || 0) + 1
+  end
+
+  def create
+    @round = @league.rounds.build(round_params)
+    @round.round_number ||= (@league.rounds.maximum(:round_number) || 0) + 1
+
+    if @round.save
+      redirect_to league_round_path(@league, @round), notice: "Round created successfully!"
+    else
+      render :new, status: :unprocessable_entity
+    end
+  end
+
+  private
+
+  def set_league
+    @league = League.find(params[:league_id])
+  end
+
+  def set_round
+    @round = Round.find(params[:id])
+  end
+
+  def require_membership
+    unless @round.league.members.include?(current_user)
+      redirect_to leagues_path, alert: "You must be a member of this league"
+    end
+  end
+
+  def require_admin
+    membership = @league.memberships.find_by(user: current_user)
+    unless membership&.admin?
+      redirect_to @league, alert: "Only admins can create rounds"
+    end
+  end
+
+  def round_params
+    params.require(:round).permit(:theme, :description, :status, :submission_deadline, :voting_deadline)
+  end
+end

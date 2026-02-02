@@ -1,0 +1,19 @@
+# Read about fixtures at https://api.rubyonrails.org/classes/ActiveRecord/FixtureSet.html
+
+one:
+  league: one
+  round_number: 1
+  theme: MyString
+  description: MyText
+  status: 1
+  submission_deadline: 2026-02-02 19:38:49
+  voting_deadline: 2026-02-02 19:38:49
+
+two:
+  league: two
+  round_number: 1
+  theme: MyString
+  description: MyText
+  status: 1
+  submission_deadline: 2026-02-02 19:38:49
+  voting_deadline: 2026-02-02 19:38:49

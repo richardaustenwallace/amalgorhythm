@@ -1,0 +1,23 @@
+# Read about fixtures at https://api.rubyonrails.org/classes/ActiveRecord/FixtureSet.html
+
+one:
+  round: one
+  user: one
+  youtube_video_id: MyString
+  song_title: MyString
+  artist_name: MyString
+  thumbnail_url: MyString
+  duration_seconds: 1
+  submitter_comment: MyText
+  points_received: 1
+
+two:
+  round: two
+  user: two
+  youtube_video_id: MyString
+  song_title: MyString
+  artist_name: MyString
+  thumbnail_url: MyString
+  duration_seconds: 1
+  submitter_comment: MyText
+  points_received: 1

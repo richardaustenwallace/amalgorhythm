@@ -1,0 +1,18 @@
+<div class="max-w-2xl mx-auto">
+  <div class="page-header">
+    <h1 class="page-title">Edit League</h1>
+    <p class="page-subtitle">Update settings for <%= @league.name %></p>
+  </div>
+
+  <div class="card p-6 mb-8">
+    <%= render "form", league: @league %>
+  </div>
+
+  <div class="card p-6 border-red-200 bg-red-50">
+    <h2 class="text-lg font-semibold text-red-900 mb-2">Danger Zone</h2>
+    <p class="text-sm text-red-700 mb-4">Deleting this league will remove all rounds, submissions, and votes. This cannot be undone.</p>
+    <%= button_to "Delete League", @league, method: :delete,
+        data: { turbo_confirm: "Are you sure? This will permanently delete the league and all its data." },
+        class: "btn-danger" %>
+  </div>
+</div>

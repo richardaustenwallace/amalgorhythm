@@ -1,0 +1,21 @@
+# Read about fixtures at https://api.rubyonrails.org/classes/ActiveRecord/FixtureSet.html
+
+one:
+  name: MyString
+  description: MyText
+  invite_code: MyString
+  public: false
+  rounds_count: 1
+  points_per_voter: 1
+  bonus_for_winner: 1
+  creator: one
+
+two:
+  name: MyString
+  description: MyText
+  invite_code: MyString
+  public: false
+  rounds_count: 1
+  points_per_voter: 1
+  bonus_for_winner: 1
+  creator: two

@@ -1,0 +1,89 @@
+<div class="page-header flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+  <div>
+    <h1 class="page-title">My Leagues</h1>
+    <p class="page-subtitle">Manage your leagues and discover new ones</p>
+  </div>
+  <%= link_to new_league_path, class: "btn-primary" do %>
+    <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
+    </svg>
+    Create League
+  <% end %>
+</div>
+
+<% if @my_leagues.any? %>
+  <div class="section">
+    <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+      <% @my_leagues.each do |league| %>
+        <%= link_to league, class: "card-hover p-5 block" do %>
+          <div class="flex items-start justify-between mb-3">
+            <h3 class="font-semibold text-gray-900 text-lg"><%= league.name %></h3>
+            <span class="<%= league.public? ? 'badge-green' : 'badge-gray' %>">
+              <%= league.public? ? 'Public' : 'Private' %>
+            </span>
+          </div>
+          <% if league.description.present? %>
+            <p class="text-sm text-gray-600 mb-3 line-clamp-2"><%= league.description %></p>
+          <% end %>
+          <div class="flex items-center gap-4 text-sm text-gray-500">
+            <span class="flex items-center gap-1">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"/>
+              </svg>
+              <%= league.members.count %>
+            </span>
+            <% if league.current_round %>
+              <span class="flex items-center gap-1">
+                <span class="status-dot-active"></span>
+                Round <%= league.current_round.round_number %>
+              </span>
+            <% end %>
+          </div>
+        <% end %>
+      <% end %>
+    </div>
+  </div>
+<% else %>
+  <div class="empty-state mb-12">
+    <svg class="empty-state-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"/>
+    </svg>
+    <p class="empty-state-title">You're not in any leagues yet</p>
+    <p class="empty-state-text">Create a league or join an existing one to get started!</p>
+  </div>
+<% end %>
+
+<% if @public_leagues.any? %>
+  <div class="section">
+    <h2 class="section-title">Discover Public Leagues</h2>
+    <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+      <% @public_leagues.each do |league| %>
+        <div class="card p-5">
+          <div class="flex items-start justify-between mb-3">
+            <h3 class="font-semibold text-gray-900"><%= league.name %></h3>
+            <span class="badge-green">Public</span>
+          </div>
+          <% if league.description.present? %>
+            <p class="text-sm text-gray-600 mb-3 line-clamp-2"><%= league.description %></p>
+          <% end %>
+          <div class="flex items-center justify-between">
+            <span class="text-sm text-gray-500"><%= league.members.count %> members</span>
+            <%= button_to "Join", join_league_path(league), method: :post, class: "btn-success text-sm py-1.5" %>
+          </div>
+        </div>
+      <% end %>
+    </div>
+  </div>
+<% end %>
+
+<div class="card p-6 mt-8">
+  <h2 class="font-semibold text-gray-900 mb-3">Have an invite code?</h2>
+  <p class="text-sm text-gray-600 mb-4">Enter your code to join a private league</p>
+  <%= form_with url: leagues_path, method: :get, class: "flex gap-3" do |f| %>
+    <%= f.text_field :invite_code,
+        placeholder: "Enter invite code",
+        class: "input flex-1 uppercase",
+        style: "max-width: 200px;" %>
+    <%= f.submit "Join League", class: "btn-primary" %>
+  <% end %>
+</div>

@@ -1,0 +1,203 @@
+<div class="page-header flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
+  <div>
+    <div class="flex items-center gap-3 mb-2">
+      <h1 class="page-title"><%= @league.name %></h1>
+      <span class="<%= @league.public? ? 'badge-green' : 'badge-gray' %>">
+        <%= @league.public? ? 'Public' : 'Private' %>
+      </span>
+    </div>
+    <p class="text-gray-600"><%= @league.description %></p>
+    <p class="text-sm text-gray-500 mt-2">
+      Created by <%= @league.creator.display_name || @league.creator.email %>
+      · <%= @league.points_per_voter %> points per voter
+      · <%= @league.bonus_for_winner %> bonus for winner
+    </p>
+  </div>
+  <div class="flex flex-wrap gap-2">
+    <% if @is_admin %>
+      <%= link_to edit_league_path(@league), class: "btn-secondary" do %>
+        <svg class="w-4 h-4 mr-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/>
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+        </svg>
+        Settings
+      <% end %>
+      <%= link_to new_league_round_path(@league), class: "btn-primary" do %>
+        <svg class="w-4 h-4 mr-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
+        </svg>
+        New Round
+      <% end %>
+    <% end %>
+    <% if @is_member && !@is_admin %>
+      <%= button_to leave_league_path(@league), method: :delete,
+          data: { turbo_confirm: "Are you sure you want to leave this league?" },
+          class: "btn-ghost text-red-600 hover:text-red-700 hover:bg-red-50" do %>
+        Leave League
+      <% end %>
+    <% elsif !@is_member && @league.public? %>
+      <%= button_to "Join League", join_league_path(@league), method: :post, class: "btn-success" %>
+    <% end %>
+  </div>
+</div>
+
+<% if @is_member %>
+  <!-- Invite Code Banner -->
+  <% if @is_admin && !@league.public? %>
+    <div class="card p-4 mb-6 bg-amber-50 border-amber-200">
+      <div class="flex items-center gap-3">
+        <svg class="w-5 h-5 text-amber-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z"/>
+        </svg>
+        <div class="flex-1">
+          <span class="text-sm text-amber-800">Invite Code: </span>
+          <code class="font-mono font-bold text-amber-900 bg-amber-100 px-2 py-0.5 rounded"><%= @league.invite_code %></code>
+        </div>
+        <span class="text-xs text-amber-600">Share this with friends to invite them</span>
+      </div>
+    </div>
+  <% end %>
+
+  <div class="grid lg:grid-cols-3 gap-6">
+    <!-- Main Content -->
+    <div class="lg:col-span-2 space-y-6">
+      <!-- Current Round -->
+      <div class="section">
+        <h2 class="section-title">Current Round</h2>
+        <% if @current_round %>
+          <%= link_to league_round_path(@league, @current_round), class: "card-hover p-6 block" do %>
+            <div class="flex items-start justify-between mb-3">
+              <div>
+                <span class="text-sm text-gray-500">Round <%= @current_round.round_number %></span>
+                <h3 class="text-xl font-semibold text-gray-900"><%= @current_round.theme %></h3>
+              </div>
+              <span class="badge-<%= case @current_round.status
+                  when 'pending' then 'gray'
+                  when 'submission' then 'blue'
+                  when 'voting' then 'purple'
+                  when 'completed' then 'green'
+                  end %>">
+                <%= @current_round.status.capitalize %>
+              </span>
+            </div>
+            <p class="text-gray-600 mb-4"><%= @current_round.description %></p>
+            <div class="flex items-center gap-4 text-sm text-gray-500">
+              <% if @current_round.submission? && @current_round.submission_deadline %>
+                <span class="flex items-center gap-1.5">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                  </svg>
+                  Submissions due <%= @current_round.submission_deadline.strftime("%b %d, %l:%M %p") %>
+                </span>
+              <% elsif @current_round.voting? && @current_round.voting_deadline %>
+                <span class="flex items-center gap-1.5">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                  </svg>
+                  Voting ends <%= @current_round.voting_deadline.strftime("%b %d, %l:%M %p") %>
+                </span>
+              <% end %>
+              <span><%= @current_round.submissions.count %> submissions</span>
+            </div>
+          <% end %>
+        <% else %>
+          <div class="empty-state">
+            <svg class="empty-state-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zM9 10l12-3"/>
+            </svg>
+            <p class="empty-state-title">No active round</p>
+            <% if @is_admin %>
+              <p class="empty-state-text mb-4">Create a round to start the competition!</p>
+              <%= link_to "Create Round", new_league_round_path(@league), class: "btn-primary" %>
+            <% else %>
+              <p class="empty-state-text">Waiting for the admin to create a new round</p>
+            <% end %>
+          </div>
+        <% end %>
+      </div>
+
+      <!-- Past Rounds -->
+      <% past_rounds = @rounds.select { |r| r.completed? } %>
+      <% if past_rounds.any? %>
+        <div class="section">
+          <h2 class="section-title">Past Rounds</h2>
+          <div class="space-y-2">
+            <% past_rounds.each do |round| %>
+              <%= link_to league_round_path(@league, round), class: "card-hover p-4 flex items-center justify-between" do %>
+                <div class="flex items-center gap-3">
+                  <span class="rank-default text-xs"><%= round.round_number %></span>
+                  <span class="font-medium text-gray-900"><%= round.theme %></span>
+                </div>
+                <span class="text-sm text-gray-500"><%= round.submissions.count %> submissions</span>
+              <% end %>
+            <% end %>
+          </div>
+        </div>
+      <% end %>
+    </div>
+
+    <!-- Sidebar -->
+    <div class="space-y-6">
+      <!-- Leaderboard -->
+      <div class="card">
+        <div class="p-4 border-b border-gray-100">
+          <h2 class="font-semibold text-gray-900">Leaderboard</h2>
+        </div>
+        <% if @leaderboard.any? %>
+          <div class="divide-y divide-gray-50">
+            <% @leaderboard.each_with_index do |membership, index| %>
+              <div class="flex items-center gap-3 p-4">
+                <span class="<%= case index
+                    when 0 then 'rank-gold'
+                    when 1 then 'rank-silver'
+                    when 2 then 'rank-bronze'
+                    else 'rank-default'
+                    end %>">
+                  <%= index + 1 %>
+                </span>
+                <div class="flex-1 min-w-0">
+                  <p class="font-medium text-gray-900 truncate"><%= membership.user.display_name || membership.user.email.split('@').first %></p>
+                </div>
+                <span class="font-semibold text-gray-900"><%= membership.total_points %></span>
+              </div>
+            <% end %>
+          </div>
+        <% else %>
+          <p class="p-4 text-sm text-gray-500 text-center">No scores yet</p>
+        <% end %>
+      </div>
+
+      <!-- Members -->
+      <div class="card">
+        <div class="p-4 border-b border-gray-100">
+          <h2 class="font-semibold text-gray-900">Members (<%= @league.members.count %>)</h2>
+        </div>
+        <div class="p-4">
+          <div class="flex flex-wrap gap-2">
+            <% @league.memberships.includes(:user).each do |membership| %>
+              <span class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-gray-100 rounded-full text-sm">
+                <span class="w-2 h-2 rounded-full <%= membership.admin? ? 'bg-indigo-500' : 'bg-gray-400' %>"></span>
+                <%= membership.user.display_name || membership.user.email.split('@').first %>
+              </span>
+            <% end %>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+<% else %>
+  <!-- Non-member view -->
+  <div class="empty-state">
+    <svg class="empty-state-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
+    </svg>
+    <p class="empty-state-title">This league is private</p>
+    <% if @league.public? %>
+      <p class="empty-state-text mb-4">Join to see rounds and participate!</p>
+      <%= button_to "Join League", join_league_path(@league), method: :post, class: "btn-success" %>
+    <% else %>
+      <p class="empty-state-text">You need an invite code to join this league</p>
+    <% end %>
+  </div>
+<% end %>
