@@ -45,6 +45,7 @@ class LeaguesController < ApplicationController
     @leaderboard = @league.memberships.leaderboard.includes(:user).limit(10)
     @current_round = @league.current_round
     @rounds = @league.rounds.by_round_number
+    @messages = @league.messages.latest(50).includes(:user) if @is_member
   end
 
   def new

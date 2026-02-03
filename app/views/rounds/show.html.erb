@@ -220,4 +220,9 @@
       <p class="empty-state-text">The admin hasn't started this round yet. Check back later!</p>
     </div>
   <% end %>
+
+  <!-- Round Chat -->
+  <div class="mt-6">
+    <%= render "messages/chat_box", messageable: @round, room_type: "round", messages: @messages %>
+  </div>
 </div>

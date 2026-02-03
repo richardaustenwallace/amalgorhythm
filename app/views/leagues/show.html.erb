@@ -186,6 +186,11 @@
     </div>
   </div>
 
+  <!-- League Chat -->
+  <div class="mt-6">
+    <%= render "messages/chat_box", messageable: @league, room_type: "league", messages: @messages %>
+  </div>
+
 <% else %>
   <!-- Non-member view -->
   <div class="empty-state">

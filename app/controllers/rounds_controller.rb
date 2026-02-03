@@ -10,6 +10,7 @@ class RoundsController < ApplicationController
     @submissions = @round.submissions.includes(:user, :votes)
     @my_submission = @round.submissions.find_by(user: current_user)
     @search_results = []
+    @messages = @round.messages.latest(50).includes(:user)
   end
 
   def search

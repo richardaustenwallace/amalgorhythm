@@ -3,6 +3,7 @@ class League < ApplicationRecord
   has_many :memberships, dependent: :destroy
   has_many :members, through: :memberships, source: :user
   has_many :rounds, dependent: :destroy
+  has_many :messages, as: :messageable, dependent: :destroy
 
   validates :name, presence: true
   validates :invite_code, uniqueness: true, allow_nil: true

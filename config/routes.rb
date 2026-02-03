@@ -15,11 +15,13 @@ Rails.application.routes.draw do
       delete :leave
     end
     resources :rounds, only: [ :show, :new, :create ]
+    resources :messages, only: [ :create ]
   end
   resources :rounds, only: [ :show ] do
     member do
       get :search
     end
+    resources :messages, only: [ :create ]
   end
 
   # Join via invite code

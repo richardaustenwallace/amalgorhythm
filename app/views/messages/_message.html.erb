@@ -1,0 +1,16 @@
+<div class="flex gap-3 py-2 <%= 'flex-row-reverse' if message.user_id == current_user.id %>" data-message-id="<%= message.id %>">
+  <div class="flex-shrink-0">
+    <div class="w-8 h-8 rounded-full bg-indigo-100 flex items-center justify-center text-indigo-600 text-sm font-medium">
+      <%= message.sender_name.first.upcase %>
+    </div>
+  </div>
+  <div class="<%= message.user_id == current_user.id ? 'text-right' : '' %> max-w-[75%]">
+    <div class="flex items-baseline gap-2 <%= 'flex-row-reverse' if message.user_id == current_user.id %>">
+      <span class="text-sm font-medium text-gray-900"><%= message.sender_name %></span>
+      <span class="text-xs text-gray-400"><%= message.created_at.strftime("%-I:%M %p") %></span>
+    </div>
+    <div class="mt-1 px-3 py-2 rounded-lg <%= message.user_id == current_user.id ? 'bg-indigo-500 text-white' : 'bg-gray-100 text-gray-800' %>">
+      <p class="text-sm whitespace-pre-wrap break-words"><%= message.body %></p>
+    </div>
+  </div>
+</div>

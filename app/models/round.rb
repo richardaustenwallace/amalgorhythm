@@ -1,6 +1,7 @@
 class Round < ApplicationRecord
   belongs_to :league
   has_many :submissions, dependent: :destroy
+  has_many :messages, as: :messageable, dependent: :destroy
 
   enum :status, { pending: 0, submission: 1, voting: 2, completed: 3 }
 

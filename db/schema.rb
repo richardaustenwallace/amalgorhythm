@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.2].define(version: 2026_02_02_193852) do
+ActiveRecord::Schema[7.2].define(version: 2026_02_03_002853) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "plpgsql"
 
@@ -49,6 +49,17 @@ ActiveRecord::Schema[7.2].define(version: 2026_02_02_193852) do
     t.index ["league_id"], name: "index_memberships_on_league_id"
     t.index ["user_id", "league_id"], name: "index_memberships_on_user_id_and_league_id", unique: true
     t.index ["user_id"], name: "index_memberships_on_user_id"
+  end
+
+  create_table "messages", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.string "messageable_type", null: false
+    t.bigint "messageable_id", null: false
+    t.text "body"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["messageable_type", "messageable_id"], name: "index_messages_on_messageable"
+    t.index ["user_id"], name: "index_messages_on_user_id"
   end
 
   create_table "rounds", force: :cascade do |t|
@@ -111,6 +122,7 @@ ActiveRecord::Schema[7.2].define(version: 2026_02_02_193852) do
   add_foreign_key "leagues", "users", column: "creator_id"
   add_foreign_key "memberships", "leagues"
   add_foreign_key "memberships", "users"
+  add_foreign_key "messages", "users"
   add_foreign_key "rounds", "leagues"
   add_foreign_key "submissions", "rounds"
   add_foreign_key "submissions", "users"
