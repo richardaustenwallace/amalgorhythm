@@ -45,7 +45,7 @@ class LeaguesController < ApplicationController
     @leaderboard = @league.memberships.includes(:user).order(total_points: :desc).limit(10)
     @current_round = @league.current_round
     @rounds = @league.rounds.by_round_number
-    @messages = @league.messages.latest(50).includes(:user) if @is_member
+    @messages = @league.messages.includes(:user).order(created_at: :desc).limit(50).reverse if @is_member
   end
 
   def new
