@@ -23,23 +23,25 @@ export default class extends Controller {
 
   updateSidebar() {
     if (this.openValue) {
-      // Open sidebar
-      this.sidebarTarget.classList.remove("translate-x-full")
+      // Open sheet
+      this.sidebarTarget.classList.remove("translate-y-full")
       if (this.hasToggleBtnTarget) {
         this.toggleBtnTarget.classList.add("hidden")
       }
       if (this.hasOverlayTarget) {
         this.overlayTarget.classList.remove("hidden")
       }
+      document.body.classList.add("overflow-hidden")
     } else {
-      // Close sidebar
-      this.sidebarTarget.classList.add("translate-x-full")
+      // Close sheet
+      this.sidebarTarget.classList.add("translate-y-full")
       if (this.hasToggleBtnTarget) {
         this.toggleBtnTarget.classList.remove("hidden")
       }
       if (this.hasOverlayTarget) {
         this.overlayTarget.classList.add("hidden")
       }
+      document.body.classList.remove("overflow-hidden")
     }
   }
 
