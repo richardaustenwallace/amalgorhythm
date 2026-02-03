@@ -1,21 +1,21 @@
 # Read about fixtures at https://api.rubyonrails.org/classes/ActiveRecord/FixtureSet.html
 
 one:
-  name: MyString
-  description: MyText
-  invite_code: MyString
+  name: Test League One
+  description: First test league
+  invite_code: ABC12345
   public: false
   rounds_count: 1
-  points_per_voter: 1
-  bonus_for_winner: 1
+  points_per_voter: 10
+  bonus_for_winner: 3
   creator: one
 
 two:
-  name: MyString
-  description: MyText
-  invite_code: MyString
-  public: false
+  name: Test League Two
+  description: Second test league
+  invite_code: XYZ98765
+  public: true
   rounds_count: 1
-  points_per_voter: 1
-  bonus_for_winner: 1
+  points_per_voter: 10
+  bonus_for_winner: 3
   creator: two
