@@ -24,7 +24,7 @@ export default class extends Controller {
   updateSidebar() {
     if (this.openValue) {
       // Open sheet
-      this.sidebarTarget.classList.remove("translate-y-full")
+      this.sidebarTarget.style.transform = "translateY(0)"
       if (this.hasToggleBtnTarget) {
         this.toggleBtnTarget.classList.add("hidden")
       }
@@ -34,7 +34,7 @@ export default class extends Controller {
       document.body.classList.add("overflow-hidden")
     } else {
       // Close sheet
-      this.sidebarTarget.classList.add("translate-y-full")
+      this.sidebarTarget.style.transform = "translateY(100%)"
       if (this.hasToggleBtnTarget) {
         this.toggleBtnTarget.classList.remove("hidden")
       }
