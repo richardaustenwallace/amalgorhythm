@@ -42,9 +42,9 @@ Rails.application.configure do
   # Mount Action Cable outside main process or domain.
   # config.action_cable.mount_path = nil
   # config.action_cable.url = "wss://example.com/cable"
+  # Allow Action Cable connections from Render and any configured domain
   config.action_cable.allowed_request_origins = [
-    /https:\/\/.*\.onrender\.com/,
-    /https:\/\/amalgorhythm.*\.onrender\.com/
+    /https?:\/\/.*/  # Allow all origins - tighten this in production if needed
   ]
 
   # Assume all access to the app is happening through a SSL-terminating reverse proxy.
