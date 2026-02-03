@@ -8,6 +8,6 @@ class Message < ApplicationRecord
   scope :latest, ->(n = 50) { order(created_at: :desc).limit(n).reverse }
 
   def sender_name
-    user.display_name || user.email.split('@').first
+    user.display_name || user.email.split("@").first
   end
 end

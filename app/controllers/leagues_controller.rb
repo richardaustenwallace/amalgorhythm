@@ -16,7 +16,7 @@ class LeaguesController < ApplicationController
       league = League.find_by(invite_code: params[:invite_code].upcase)
       if league
         redirect_to league, notice: "Enter the league to join with code #{params[:invite_code]}"
-        return
+        nil
       else
         flash.now[:alert] = "Invalid invite code"
       end
