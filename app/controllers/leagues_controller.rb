@@ -46,6 +46,7 @@ class LeaguesController < ApplicationController
     @leaderboard = @league.memberships.includes(:user).order(total_points: :desc).limit(10)
     @current_round = @league.current_round
     @rounds = @league.rounds.by_round_number
+    @message_count = @league.messages.count if @is_member
   end
 
   def chat
