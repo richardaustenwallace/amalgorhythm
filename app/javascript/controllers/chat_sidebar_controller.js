@@ -1,7 +1,7 @@
 import { Controller } from "@hotwired/stimulus"
 
 export default class extends Controller {
-  static targets = ["sidebar", "toggleIcon"]
+  static targets = ["sidebar", "toggleBtn"]
   static values = { open: { type: Boolean, default: false } }
 
   connect() {
@@ -28,10 +28,14 @@ export default class extends Controller {
   updateSidebar() {
     if (this.openValue) {
       this.sidebarTarget.classList.remove("translate-x-full")
-      this.toggleIconTarget.classList.add("rotate-180")
+      if (this.hasToggleBtnTarget) {
+        this.toggleBtnTarget.classList.add("hidden")
+      }
     } else {
       this.sidebarTarget.classList.add("translate-x-full")
-      this.toggleIconTarget.classList.remove("rotate-180")
+      if (this.hasToggleBtnTarget) {
+        this.toggleBtnTarget.classList.remove("hidden")
+      }
     }
   }
 

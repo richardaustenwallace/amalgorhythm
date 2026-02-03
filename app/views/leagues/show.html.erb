@@ -184,8 +184,8 @@
         </div>
       </div>
 
-      <!-- Chat Link (Mobile only) -->
-      <%= link_to chat_league_path(@league), class: "lg:hidden card-hover p-4 flex items-center justify-between" do %>
+      <!-- Chat Link (shown on smaller screens, hidden on xl+ where sidebar is used) -->
+      <%= link_to chat_league_path(@league), class: "card-hover p-4 flex items-center justify-between xl:hidden" do %>
         <div class="flex items-center gap-3">
           <div class="w-10 h-10 rounded-full bg-indigo-100 flex items-center justify-center">
             <svg class="w-5 h-5 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
