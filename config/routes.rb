@@ -13,6 +13,7 @@ Rails.application.routes.draw do
     member do
       post :join
       delete :leave
+      get :chat
     end
     resources :rounds, only: [ :show, :new, :create ]
     resources :messages, only: [ :create ]
@@ -21,7 +22,6 @@ Rails.application.routes.draw do
     member do
       get :search
     end
-    resources :messages, only: [ :create ]
   end
 
   # Join via invite code

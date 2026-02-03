@@ -10,7 +10,6 @@ class RoundsController < ApplicationController
     @submissions = @round.submissions.includes(:user, :votes)
     @my_submission = @round.submissions.find_by(user: current_user)
     @search_results = []
-    @messages = @round.messages.includes(:user).order(created_at: :desc).limit(50).reverse
   end
 
   def search

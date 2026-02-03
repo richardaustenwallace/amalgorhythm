@@ -1,6 +1,7 @@
 class LeaguesController < ApplicationController
   before_action :authenticate_user!
-  before_action :set_league, only: [ :show, :edit, :update, :destroy, :join, :leave ]
+  before_action :set_league, only: [ :show, :edit, :update, :destroy, :join, :leave, :chat ]
+  before_action :require_membership, only: [ :chat ]
   before_action :require_admin, only: [ :edit, :update, :destroy ]
 
   def index
@@ -45,7 +46,10 @@ class LeaguesController < ApplicationController
     @leaderboard = @league.memberships.includes(:user).order(total_points: :desc).limit(10)
     @current_round = @league.current_round
     @rounds = @league.rounds.by_round_number
-    @messages = @league.messages.includes(:user).order(created_at: :desc).limit(50).reverse if @is_member
+  end
+
+  def chat
+    @messages = @league.messages.includes(:user).order(created_at: :desc).limit(100).reverse
   end
 
   def new
@@ -113,6 +117,12 @@ class LeaguesController < ApplicationController
 
   def set_league
     @league = League.find(params[:id])
+  end
+
+  def require_membership
+    unless @league.members.include?(current_user)
+      redirect_to @league, alert: "You must be a member of this league"
+    end
   end
 
   def require_admin
