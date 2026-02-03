@@ -1,5 +1,6 @@
 require "net/http"
 require "json"
+require "cgi"
 
 class YoutubeService
   BASE_URL = "https://www.googleapis.com/youtube/v3"
@@ -34,8 +35,8 @@ class YoutubeService
 
       {
         youtube_video_id: video_id,
-        song_title: item["snippet"]["title"],
-        artist_name: item["snippet"]["channelTitle"],
+        song_title: decode_html(item["snippet"]["title"]),
+        artist_name: decode_html(item["snippet"]["channelTitle"]),
         thumbnail_url: item["snippet"]["thumbnails"]["medium"]["url"],
         duration_seconds: detail[:duration_seconds],
         duration_formatted: detail[:duration_formatted]
@@ -56,8 +57,8 @@ class YoutubeService
 
     {
       youtube_video_id: video_id,
-      song_title: item["snippet"]["title"],
-      artist_name: item["snippet"]["channelTitle"],
+      song_title: decode_html(item["snippet"]["title"]),
+      artist_name: decode_html(item["snippet"]["channelTitle"]),
       thumbnail_url: item["snippet"]["thumbnails"]["medium"]["url"],
       duration_seconds: duration[:seconds],
       duration_formatted: duration[:formatted]
@@ -99,6 +100,10 @@ class YoutubeService
         duration_formatted: duration[:formatted]
       }
     end
+  end
+
+  def decode_html(text)
+    CGI.unescapeHTML(text.to_s)
   end
 
   def parse_duration(iso_duration)
