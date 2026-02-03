@@ -42,7 +42,7 @@ class LeaguesController < ApplicationController
     @membership = @league.memberships.find_by(user: current_user)
     @is_member = @membership.present?
     @is_admin = @membership&.admin?
-    @leaderboard = @league.memberships.leaderboard.includes(:user).limit(10)
+    @leaderboard = @league.memberships.includes(:user).order(total_points: :desc).limit(10)
     @current_round = @league.current_round
     @rounds = @league.rounds.by_round_number
     @messages = @league.messages.latest(50).includes(:user) if @is_member
