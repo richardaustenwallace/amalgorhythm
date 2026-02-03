@@ -1,6 +1,6 @@
 <%# locals: (league:, messages:) %>
-<!-- Desktop Chat Sidebar -->
-<div class="hidden xl:block" data-controller="chat-sidebar" data-action="keydown@window->chat-sidebar#closeOnEscape">
+<!-- Chat Sidebar -->
+<div data-controller="chat-sidebar" data-action="keydown@window->chat-sidebar#closeOnEscape">
   <!-- Floating Toggle Button -->
   <button type="button"
           data-action="chat-sidebar#toggle"
