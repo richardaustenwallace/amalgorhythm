@@ -10,6 +10,15 @@ class RoundsController < ApplicationController
     @submissions = @round.submissions.includes(:user, :votes)
     @my_submission = @round.submissions.find_by(user: current_user)
     @search_results = []
+
+    # For voting phase, calculate remaining points and existing votes
+    if @round.voting?
+      @my_votes = current_user.votes.joins(:submission)
+                              .where(submissions: { round_id: @round.id })
+                              .pluck("submissions.id", :points)
+                              .to_h
+      @points_remaining = @league.points_per_voter - @my_votes.values.sum
+    end
   end
 
   def search

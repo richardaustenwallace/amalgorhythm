@@ -169,8 +169,13 @@
 
       <!-- Members -->
       <div class="card">
-        <div class="p-4 border-b border-gray-100">
+        <div class="p-4 border-b border-gray-100 flex items-center justify-between">
           <h2 class="font-semibold text-gray-900">Members (<%= @league.members.count %>)</h2>
+          <% if @is_admin %>
+            <%= link_to members_league_path(@league), class: "text-xs text-indigo-600 hover:text-indigo-700" do %>
+              Manage
+            <% end %>
+          <% end %>
         </div>
         <div class="p-4">
           <div class="flex flex-wrap gap-2">

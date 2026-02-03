@@ -21,4 +21,32 @@ class Round < ApplicationRecord
   def reveal_submitters?
     completed?
   end
+
+  def finalize_results!
+    return unless voting? # Only finalize from voting phase
+
+    transaction do
+      # Calculate winner(s) - could be ties
+      max_points = submissions.maximum(:points_received)
+      winners = max_points && max_points > 0 ? submissions.where(points_received: max_points) : []
+
+      # Award points to all participants based on votes received
+      submissions.includes(:user).each do |submission|
+        membership = league.memberships.find_by(user_id: submission.user_id)
+        next unless membership
+
+        # Add points received from votes
+        points_to_add = submission.points_received
+
+        # Add bonus for winners
+        if winners.include?(submission)
+          points_to_add += league.bonus_for_winner
+        end
+
+        membership.increment!(:total_points, points_to_add) if points_to_add > 0
+      end
+
+      update!(status: :completed)
+    end
+  end
 end

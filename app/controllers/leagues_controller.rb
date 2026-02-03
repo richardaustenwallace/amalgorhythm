@@ -2,7 +2,7 @@ class LeaguesController < ApplicationController
   before_action :authenticate_user!
   before_action :set_league, only: [ :show, :edit, :update, :destroy, :join, :leave, :chat ]
   before_action :require_membership, only: [ :chat ]
-  before_action :require_admin, only: [ :edit, :update, :destroy ]
+  before_action :require_admin, only: [ :edit, :update, :destroy, :members ]
 
   def index
     @my_leagues = current_user.leagues.includes(:creator, :members)
@@ -51,6 +51,11 @@ class LeaguesController < ApplicationController
 
   def chat
     @messages = @league.messages.includes(:user).order(created_at: :desc).limit(100).reverse
+  end
+
+  def members
+    @memberships = @league.memberships.includes(:user).order(:role, :created_at)
+    @admin_count = @league.memberships.admin.count
   end
 
   def new
