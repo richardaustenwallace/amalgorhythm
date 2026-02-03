@@ -221,8 +221,7 @@
     </div>
   <% end %>
 
-  <!-- Round Chat -->
-  <div class="mt-6">
-    <%= render "messages/chat_box", messageable: @round, room_type: "round", messages: @messages %>
-  </div>
 </div>
+
+<!-- Round Chat Panel -->
+<%= render "messages/chat_panel", messageable: @round, room_type: "round", messages: @messages %>
