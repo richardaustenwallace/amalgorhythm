@@ -23,6 +23,7 @@ Rails.application.routes.draw do
   resources :rounds, only: [ :show ] do
     member do
       get :search
+      post :create_playlist
     end
     resources :votes, only: [ :create ]
   end

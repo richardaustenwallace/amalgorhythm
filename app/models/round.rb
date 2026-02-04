@@ -47,6 +47,22 @@ class Round < ApplicationRecord
       end
 
       update!(status: :completed)
+      create_youtube_playlist
     end
+  end
+
+  def create_youtube_playlist
+    return if youtube_playlist_id.present?
+    return if submissions.empty?
+
+    result = YoutubePlaylistService.new.create_round_playlist(self)
+    update!(
+      youtube_playlist_id: result[:playlist_id],
+      youtube_playlist_url: result[:playlist_url]
+    )
+  rescue YoutubePlaylistService::PlaylistError => e
+    Rails.logger.error("Failed to create YouTube playlist for round #{id}: #{e.message}")
+  rescue StandardError => e
+    Rails.logger.error("Unexpected error creating YouTube playlist for round #{id}: #{e.message}")
   end
 end

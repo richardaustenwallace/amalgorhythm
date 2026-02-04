@@ -1,15 +1,18 @@
 class RoundsController < ApplicationController
   before_action :authenticate_user!
   before_action :set_league, only: [ :new, :create ]
-  before_action :set_round, only: [ :show, :search ]
+  before_action :set_round, only: [ :show, :search, :create_playlist ]
   before_action :require_membership, only: [ :show, :search ]
   before_action :require_admin, only: [ :new, :create ]
+  before_action :require_round_admin, only: [ :create_playlist ]
 
   def show
     @league = @round.league
     @submissions = @round.submissions.includes(:user, :votes)
     @my_submission = @round.submissions.find_by(user: current_user)
     @search_results = []
+    @membership = @league.memberships.find_by(user: current_user)
+    @is_admin = @membership&.admin?
 
     # For voting phase, calculate remaining points and existing votes
     if @round.voting?
@@ -54,6 +57,21 @@ class RoundsController < ApplicationController
     end
   end
 
+  def create_playlist
+    if @round.youtube_playlist_id.present?
+      redirect_to @round, notice: "Playlist already exists."
+      return
+    end
+
+    @round.create_youtube_playlist
+
+    if @round.youtube_playlist_id.present?
+      redirect_to @round, notice: "YouTube playlist created successfully!"
+    else
+      redirect_to @round, alert: "Failed to create YouTube playlist. Check logs for details."
+    end
+  end
+
   private
 
   def set_league
@@ -74,6 +92,13 @@ class RoundsController < ApplicationController
     membership = @league.memberships.find_by(user: current_user)
     unless membership&.admin?
       redirect_to @league, alert: "Only admins can create rounds"
+    end
+  end
+
+  def require_round_admin
+    membership = @round.league.memberships.find_by(user: current_user)
+    unless membership&.admin?
+      redirect_to @round, alert: "Only admins can manage playlists"
     end
   end
 
