@@ -44,16 +44,20 @@
 <% if @is_member %>
   <!-- Invite Code Banner -->
   <% if @is_admin && !@league.public? %>
-    <div class="card p-4 mb-6 bg-amber-50 border-amber-200">
-      <div class="flex items-center gap-3">
-        <svg class="w-5 h-5 text-amber-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+    <div class="card p-4 mb-6 bg-amber-50 border-amber-200" data-controller="clipboard">
+      <div class="flex flex-col sm:flex-row sm:items-center gap-3">
+        <svg class="w-5 h-5 text-amber-600 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z"/>
         </svg>
-        <div class="flex-1">
-          <span class="text-sm text-amber-800">Invite Code: </span>
-          <code class="font-mono font-bold text-amber-900 bg-amber-100 px-2 py-0.5 rounded"><%= @league.invite_code %></code>
+        <div class="flex-1 min-w-0">
+          <p class="text-sm text-amber-800 mb-1">Invite Link:</p>
+          <div class="flex items-center gap-2">
+            <code data-clipboard-target="source" class="font-mono text-sm text-amber-900 bg-amber-100 px-2 py-1 rounded truncate block"><%= join_via_code_url(@league.invite_code) %></code>
+            <button type="button" data-action="clipboard#copy" class="btn-secondary text-xs px-2 py-1 flex-shrink-0">
+              <span data-clipboard-target="button">Copy</span>
+            </button>
+          </div>
         </div>
-        <span class="text-xs text-amber-600">Share this with friends to invite them</span>
       </div>
     </div>
   <% end %>

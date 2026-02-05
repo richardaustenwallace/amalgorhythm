@@ -1,5 +1,5 @@
 class LeaguesController < ApplicationController
-  before_action :authenticate_user!
+  before_action :authenticate_user!, except: [ :join_via_code ]
   before_action :set_league, only: [ :show, :edit, :update, :destroy, :join, :leave, :chat ]
   before_action :require_membership, only: [ :chat ]
   before_action :require_admin, only: [ :edit, :update, :destroy, :members ]
@@ -28,6 +28,13 @@ class LeaguesController < ApplicationController
 
     if league.nil?
       redirect_to leagues_path, alert: "Invalid invite code"
+      return
+    end
+
+    # If not logged in, store the invite URL and redirect to sign in
+    unless user_signed_in?
+      store_location_for(:user, join_via_code_path(params[:invite_code]))
+      redirect_to new_user_session_path, notice: "Sign in or create an account to join #{league.name}"
       return
     end
 
