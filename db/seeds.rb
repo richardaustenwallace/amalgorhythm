@@ -3,9 +3,6 @@ if League.exists?(name: "Test League")
   puts "Seed data already exists, skipping..."
 else
 
-# Clean up any partial seed data
-User.where(email: %w[alice@example.com bob@example.com charlie@example.com diana@example.com evan@example.com]).destroy_all
-
 # Clear existing data in development
 if Rails.env.development?
   puts "Clearing existing data..."
@@ -18,6 +15,9 @@ if Rails.env.development?
   League.destroy_all
   User.destroy_all
 end
+
+# Clean up any partial seed data (for production where full clear doesn't happen)
+User.where(email: %w[alice@example.com bob@example.com charlie@example.com diana@example.com evan@example.com]).destroy_all
 
 puts "Creating users..."
 
@@ -388,6 +388,72 @@ end
 end
 
 puts "Created Rock Classics with 2 COMPLETED rounds and 1 VOTING round"
+
+# ============================================
+# League 5: "Almost Done" - one vote away from auto-finalize
+# ============================================
+puts "\nCreating Almost Done League..."
+
+almost_league = League.create!(
+  name: "Almost Done",
+  description: "Test league for auto-finalize - one vote away from completion!",
+  creator: alice,
+  public: false,
+  points_per_voter: 10,
+  bonus_for_winner: 3
+)
+
+Membership.create!(user: alice, league: almost_league, role: :admin, total_points: 0)
+Membership.create!(user: bob, league: almost_league, role: :member, total_points: 0)
+Membership.create!(user: charlie, league: almost_league, role: :member, total_points: 0)
+
+# Round where 2 of 3 people have submitted votes - waiting on charlie
+almost_round = Round.create!(
+  league: almost_league,
+  round_number: 1,
+  theme: "Final Vote Test",
+  description: "Log in as charlie and submit your votes to trigger auto-finalize and playlist creation",
+  status: :voting,
+  submission_deadline: 3.days.ago,
+  voting_deadline: 3.days.from_now
+)
+
+almost_submissions = [
+  { user: alice, youtube_video_id: "dQw4w9WgXcQ", song_title: "Never Gonna Give You Up", artist_name: "Rick Astley" },
+  { user: bob, youtube_video_id: "9bZkp7q19f0", song_title: "Gangnam Style", artist_name: "PSY" },
+  { user: charlie, youtube_video_id: "kJQP7kiw5Fk", song_title: "Despacito", artist_name: "Luis Fonsi" }
+]
+
+almost_subs = almost_submissions.map do |data|
+  Submission.create!(
+    round: almost_round,
+    user: data[:user],
+    youtube_video_id: data[:youtube_video_id],
+    song_title: data[:song_title],
+    artist_name: data[:artist_name],
+    thumbnail_url: "https://i.ytimg.com/vi/#{data[:youtube_video_id]}/hqdefault.jpg",
+    duration_seconds: 200 + rand(100),
+    points_received: 0
+  )
+end
+
+# Alice and Bob have voted and submitted their votes
+[
+  { voter: alice, votes: { bob => 5, charlie => 5 } },
+  { voter: bob, votes: { alice => 6, charlie => 4 } }
+].each do |vote_data|
+  vote_data[:votes].each do |submitter, points|
+    submission = almost_subs.find { |s| s.user == submitter }
+    Vote.create!(user: vote_data[:voter], submission: submission, points: points)
+    submission.increment!(:points_received, points)
+  end
+end
+
+# Alice and Bob have completed voting
+VotingCompletion.create!(user: alice, round: almost_round, completed_at: 1.hour.ago)
+VotingCompletion.create!(user: bob, round: almost_round, completed_at: 30.minutes.ago)
+
+puts "Created Almost Done with 1 round - waiting on CHARLIE to vote and trigger auto-finalize!"
 
 puts ""
 puts "=" * 50
