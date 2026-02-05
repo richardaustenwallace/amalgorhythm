@@ -1,13 +1,13 @@
 import { Controller } from "@hotwired/stimulus"
 
 export default class extends Controller {
-  static targets = ["remaining", "progressBar", "points", "submitButton", "confirmation"]
-  static values = { roundId: Number, totalPoints: Number, initialRemaining: Number }
+  static targets = ["remaining", "progressBar", "points", "submitButton", "confirmation", "votingControls"]
+  static values = { roundId: Number, totalPoints: Number, initialRemaining: Number, submitted: Boolean }
 
   connect() {
     this.votes = {}
     this.remaining = this.initialRemainingValue
-    this.submitted = false
+    this.submitted = this.submittedValue || false
 
     // Initialize from existing votes shown in the DOM
     this.pointsTargets.forEach(el => {
@@ -22,6 +22,7 @@ export default class extends Controller {
   }
 
   increment(event) {
+    if (this.submitted) return
     const submissionId = event.currentTarget.dataset.submissionId
     if (this.remaining <= 0) return
 
@@ -34,6 +35,7 @@ export default class extends Controller {
   }
 
   decrement(event) {
+    if (this.submitted) return
     const submissionId = event.currentTarget.dataset.submissionId
     const currentPoints = this.votes[submissionId] || 0
     if (currentPoints <= 0) return
@@ -81,15 +83,36 @@ export default class extends Controller {
     }
   }
 
-  submitVotes() {
+  async submitVotes() {
     if (this.remaining !== 0 || this.submitted) return
 
-    this.submitted = true
-    this.updateDisplay()
+    const url = `/rounds/${this.roundIdValue}/votes/submit`
 
-    // Show confirmation
-    if (this.hasConfirmationTarget) {
-      this.confirmationTarget.classList.remove("hidden")
+    try {
+      const response = await fetch(url, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "X-CSRF-Token": document.querySelector("[name='csrf-token']").content
+        }
+      })
+
+      const data = await response.json()
+      if (response.ok) {
+        this.submitted = true
+        this.updateDisplay()
+
+        // Show confirmation
+        if (this.hasConfirmationTarget) {
+          this.confirmationTarget.classList.remove("hidden")
+        }
+      } else {
+        console.error("Submit failed:", data.error)
+        alert(data.error || "Failed to submit votes")
+      }
+    } catch (error) {
+      console.error("Submit error:", error)
+      alert("Failed to submit votes. Please try again.")
     }
   }
 

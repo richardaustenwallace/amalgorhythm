@@ -3,6 +3,7 @@ class VotesController < ApplicationController
   before_action :set_round
   before_action :require_membership
   before_action :require_voting_phase
+  before_action :require_not_submitted, only: [:create]
 
   def create
     submission = @round.submissions.find(params[:submission_id])
@@ -31,6 +32,21 @@ class VotesController < ApplicationController
     end
   end
 
+  def submit
+    if voting_submitted?
+      render json: { error: "Votes already submitted" }, status: :unprocessable_entity
+      return
+    end
+
+    if points_remaining > 0
+      render json: { error: "Must distribute all points before submitting" }, status: :unprocessable_entity
+      return
+    end
+
+    VotingCompletion.create!(user: current_user, round: @round, completed_at: Time.current)
+    render json: { success: true, message: "Votes submitted successfully" }
+  end
+
   private
 
   def set_round
@@ -48,6 +64,16 @@ class VotesController < ApplicationController
     unless @round.voting?
       render json: { error: "Voting is not open" }, status: :forbidden
     end
+  end
+
+  def require_not_submitted
+    if voting_submitted?
+      render json: { error: "Votes already submitted and locked" }, status: :forbidden
+    end
+  end
+
+  def voting_submitted?
+    VotingCompletion.exists?(user: current_user, round: @round)
   end
 
   def points_remaining

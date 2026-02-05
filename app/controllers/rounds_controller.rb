@@ -21,6 +21,7 @@ class RoundsController < ApplicationController
                               .pluck("submissions.id", :points)
                               .to_h
       @points_remaining = @league.points_per_voter - @my_votes.values.sum
+      @votes_submitted = VotingCompletion.exists?(user: current_user, round: @round)
     end
   end
 

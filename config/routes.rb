@@ -25,7 +25,11 @@ Rails.application.routes.draw do
       get :search
       post :create_playlist
     end
-    resources :votes, only: [ :create ]
+    resources :votes, only: [ :create ] do
+      collection do
+        post :submit
+      end
+    end
   end
 
   # Join via invite code

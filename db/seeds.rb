@@ -9,6 +9,7 @@ User.where(email: %w[alice@example.com bob@example.com charlie@example.com diana
 # Clear existing data in development
 if Rails.env.development?
   puts "Clearing existing data..."
+  VotingCompletion.destroy_all
   Vote.destroy_all
   Message.destroy_all
   Submission.destroy_all

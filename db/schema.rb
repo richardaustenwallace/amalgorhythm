@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_02_04_225251) do
+ActiveRecord::Schema[8.1].define(version: 2026_02_05_062725) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -119,6 +119,17 @@ ActiveRecord::Schema[8.1].define(version: 2026_02_04_225251) do
     t.index ["user_id"], name: "index_votes_on_user_id"
   end
 
+  create_table "voting_completions", force: :cascade do |t|
+    t.datetime "completed_at"
+    t.datetime "created_at", null: false
+    t.bigint "round_id", null: false
+    t.datetime "updated_at", null: false
+    t.bigint "user_id", null: false
+    t.index ["round_id"], name: "index_voting_completions_on_round_id"
+    t.index ["user_id", "round_id"], name: "index_voting_completions_on_user_id_and_round_id", unique: true
+    t.index ["user_id"], name: "index_voting_completions_on_user_id"
+  end
+
   add_foreign_key "comments", "submissions"
   add_foreign_key "comments", "users"
   add_foreign_key "leagues", "users", column: "creator_id"
@@ -130,4 +141,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_02_04_225251) do
   add_foreign_key "submissions", "users"
   add_foreign_key "votes", "submissions"
   add_foreign_key "votes", "users"
+  add_foreign_key "voting_completions", "rounds"
+  add_foreign_key "voting_completions", "users"
 end
