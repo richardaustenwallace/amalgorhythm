@@ -1,12 +1,13 @@
 import { Controller } from "@hotwired/stimulus"
 
 export default class extends Controller {
-  static targets = ["remaining", "progressBar", "points"]
+  static targets = ["remaining", "progressBar", "points", "submitButton", "confirmation"]
   static values = { roundId: Number, totalPoints: Number, initialRemaining: Number }
 
   connect() {
     this.votes = {}
     this.remaining = this.initialRemainingValue
+    this.submitted = false
 
     // Initialize from existing votes shown in the DOM
     this.pointsTargets.forEach(el => {
@@ -62,6 +63,34 @@ export default class extends Controller {
       const submissionId = el.dataset.submissionId
       el.textContent = this.votes[submissionId] || 0
     })
+
+    // Update submit button state
+    if (this.hasSubmitButtonTarget) {
+      const allPointsUsed = this.remaining === 0
+      this.submitButtonTarget.disabled = !allPointsUsed || this.submitted
+
+      if (this.submitted) {
+        this.submitButtonTarget.textContent = "Votes Submitted!"
+        this.submitButtonTarget.classList.remove("btn-primary")
+        this.submitButtonTarget.classList.add("btn-success")
+      } else if (allPointsUsed) {
+        this.submitButtonTarget.textContent = "Submit Votes"
+      } else {
+        this.submitButtonTarget.textContent = `Distribute all points to submit (${this.remaining} remaining)`
+      }
+    }
+  }
+
+  submitVotes() {
+    if (this.remaining !== 0 || this.submitted) return
+
+    this.submitted = true
+    this.updateDisplay()
+
+    // Show confirmation
+    if (this.hasConfirmationTarget) {
+      this.confirmationTarget.classList.remove("hidden")
+    }
   }
 
   async saveVote(submissionId, points) {

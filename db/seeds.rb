@@ -133,6 +133,253 @@ end
 
 puts "Created #{round.submissions.count} submissions"
 
+# ============================================
+# League 2: "Throwback Jams" - has a COMPLETED round
+# ============================================
+puts "\nCreating Throwback Jams League..."
+
+throwback_league = League.create!(
+  name: "Throwback Jams",
+  description: "A league for 90s and 2000s nostalgia. Every round is a trip down memory lane!",
+  creator: bob,
+  public: false,
+  points_per_voter: 10,
+  bonus_for_winner: 3
+)
+
+# Add members
+Membership.create!(user: bob, league: throwback_league, role: :admin, total_points: 15)
+Membership.create!(user: alice, league: throwback_league, role: :member, total_points: 8)
+Membership.create!(user: charlie, league: throwback_league, role: :member, total_points: 12)
+Membership.create!(user: diana, league: throwback_league, role: :member, total_points: 5)
+
+# Completed Round
+completed_round = Round.create!(
+  league: throwback_league,
+  round_number: 1,
+  theme: "One Hit Wonders",
+  description: "Songs by artists who never quite matched the success of their big hit",
+  status: :completed,
+  submission_deadline: 2.weeks.ago,
+  voting_deadline: 1.week.ago
+)
+
+throwback_submissions = [
+  { user: bob, youtube_video_id: "rog8ou-ZepE", song_title: "Tainted Love", artist_name: "Soft Cell", points: 6 },
+  { user: alice, youtube_video_id: "iPUmE-tne5U", song_title: "Torn", artist_name: "Natalie Imbruglia", points: 4 },
+  { user: charlie, youtube_video_id: "6NXnxTNIWkc", song_title: "Video Killed the Radio Star", artist_name: "The Buggles", points: 8 },
+  { user: diana, youtube_video_id: "FTQbiNvZqaY", song_title: "Africa", artist_name: "Toto", points: 2 }
+]
+
+throwback_submissions.each do |data|
+  Submission.create!(
+    round: completed_round,
+    user: data[:user],
+    youtube_video_id: data[:youtube_video_id],
+    song_title: data[:song_title],
+    artist_name: data[:artist_name],
+    thumbnail_url: "https://i.ytimg.com/vi/#{data[:youtube_video_id]}/hqdefault.jpg",
+    duration_seconds: 200 + rand(100),
+    submitter_comment: nil,
+    points_received: data[:points]
+  )
+end
+
+puts "Created Throwback Jams with 1 COMPLETED round"
+
+# ============================================
+# League 3: "Indie Discoveries" - has a round in VOTING ready to finalize
+# ============================================
+puts "\nCreating Indie Discoveries League..."
+
+indie_league = League.create!(
+  name: "Indie Discoveries",
+  description: "Share your favorite underground and indie tracks",
+  creator: charlie,
+  public: false,
+  points_per_voter: 15,
+  bonus_for_winner: 5
+)
+
+Membership.create!(user: charlie, league: indie_league, role: :admin, total_points: 0)
+Membership.create!(user: alice, league: indie_league, role: :member, total_points: 0)
+Membership.create!(user: bob, league: indie_league, role: :member, total_points: 0)
+Membership.create!(user: evan, league: indie_league, role: :member, total_points: 0)
+
+# Round ready to be finalized (voting complete)
+voting_complete_round = Round.create!(
+  league: indie_league,
+  round_number: 1,
+  theme: "Hidden Gems",
+  description: "Songs with under 1 million plays that deserve more attention",
+  status: :voting,
+  submission_deadline: 5.days.ago,
+  voting_deadline: 1.day.ago
+)
+
+indie_submissions = [
+  { user: charlie, youtube_video_id: "8UVNT4wvIGY", song_title: "Somebody That I Used to Know", artist_name: "Gotye" },
+  { user: alice, youtube_video_id: "hLQl3WQQoQ0", song_title: "Creep", artist_name: "Radiohead" },
+  { user: bob, youtube_video_id: "VGvHnDeS12o", song_title: "Electric Feel", artist_name: "MGMT" },
+  { user: evan, youtube_video_id: "qQkBeOisNM0", song_title: "Little Talks", artist_name: "Of Monsters and Men" }
+]
+
+indie_subs = indie_submissions.map do |data|
+  Submission.create!(
+    round: voting_complete_round,
+    user: data[:user],
+    youtube_video_id: data[:youtube_video_id],
+    song_title: data[:song_title],
+    artist_name: data[:artist_name],
+    thumbnail_url: "https://i.ytimg.com/vi/#{data[:youtube_video_id]}/hqdefault.jpg",
+    duration_seconds: 200 + rand(100),
+    submitter_comment: nil,
+    points_received: 0
+  )
+end
+
+# Add votes - everyone has voted
+[
+  { voter: charlie, votes: { alice => 5, bob => 7, evan => 3 } },
+  { voter: alice, votes: { charlie => 4, bob => 6, evan => 5 } },
+  { voter: bob, votes: { charlie => 8, alice => 4, evan => 3 } },
+  { voter: evan, votes: { charlie => 6, alice => 5, bob => 4 } }
+].each do |vote_data|
+  vote_data[:votes].each do |submitter, points|
+    submission = indie_subs.find { |s| s.user == submitter }
+    Vote.create!(user: vote_data[:voter], submission: submission, points: points)
+    submission.increment!(:points_received, points)
+  end
+end
+
+puts "Created Indie Discoveries with 1 round in VOTING (ready to finalize)"
+
+# ============================================
+# League 4: "Rock Classics" - multiple rounds at different stages
+# ============================================
+puts "\nCreating Rock Classics League..."
+
+rock_league = League.create!(
+  name: "Rock Classics",
+  description: "From classic rock to modern alternative - if it rocks, it belongs here",
+  creator: diana,
+  public: true,
+  points_per_voter: 12,
+  bonus_for_winner: 4
+)
+
+Membership.create!(user: diana, league: rock_league, role: :admin, total_points: 22)
+Membership.create!(user: alice, league: rock_league, role: :member, total_points: 18)
+Membership.create!(user: bob, league: rock_league, role: :member, total_points: 25)
+Membership.create!(user: charlie, league: rock_league, role: :member, total_points: 15)
+Membership.create!(user: evan, league: rock_league, role: :member, total_points: 20)
+
+# Completed Round 1
+rock_round1 = Round.create!(
+  league: rock_league,
+  round_number: 1,
+  theme: "Guitar Solos",
+  description: "Songs with epic guitar solos that make you air guitar",
+  status: :completed,
+  submission_deadline: 3.weeks.ago,
+  voting_deadline: 2.weeks.ago
+)
+
+[
+  { user: diana, youtube_video_id: "1w7OgIMMRc4", song_title: "Sweet Child O' Mine", artist_name: "Guns N' Roses", points: 9 },
+  { user: alice, youtube_video_id: "tAGnKpE4NCI", song_title: "Stairway to Heaven", artist_name: "Led Zeppelin", points: 11 },
+  { user: bob, youtube_video_id: "pAgnJDJN4VA", song_title: "Bohemian Rhapsody", artist_name: "Queen", points: 12 },
+  { user: charlie, youtube_video_id: "6SFNW5F8K9Y", song_title: "Comfortably Numb", artist_name: "Pink Floyd", points: 8 },
+  { user: evan, youtube_video_id: "l482T0yNkeo", song_title: "Eruption", artist_name: "Van Halen", points: 8 }
+].each do |data|
+  Submission.create!(
+    round: rock_round1,
+    user: data[:user],
+    youtube_video_id: data[:youtube_video_id],
+    song_title: data[:song_title],
+    artist_name: data[:artist_name],
+    thumbnail_url: "https://i.ytimg.com/vi/#{data[:youtube_video_id]}/hqdefault.jpg",
+    duration_seconds: 250 + rand(150),
+    points_received: data[:points]
+  )
+end
+
+# Completed Round 2
+rock_round2 = Round.create!(
+  league: rock_league,
+  round_number: 2,
+  theme: "Power Ballads",
+  description: "Emotional rock songs that build to an epic climax",
+  status: :completed,
+  submission_deadline: 2.weeks.ago,
+  voting_deadline: 1.week.ago
+)
+
+[
+  { user: diana, youtube_video_id: "WXzFR2H4voc", song_title: "November Rain", artist_name: "Guns N' Roses", points: 10 },
+  { user: alice, youtube_video_id: "j7lp3RhzfgI", song_title: "Dream On", artist_name: "Aerosmith", points: 7 },
+  { user: bob, youtube_video_id: "3p_xAToFzck", song_title: "Nothing Else Matters", artist_name: "Metallica", points: 11 },
+  { user: charlie, youtube_video_id: "Soa3gO7tL-c", song_title: "Every Rose Has Its Thorn", artist_name: "Poison", points: 6 },
+  { user: evan, youtube_video_id: "1k8craCGpgs", song_title: "Don't Stop Believin'", artist_name: "Journey", points: 14 }
+].each do |data|
+  Submission.create!(
+    round: rock_round2,
+    user: data[:user],
+    youtube_video_id: data[:youtube_video_id],
+    song_title: data[:song_title],
+    artist_name: data[:artist_name],
+    thumbnail_url: "https://i.ytimg.com/vi/#{data[:youtube_video_id]}/hqdefault.jpg",
+    duration_seconds: 280 + rand(120),
+    points_received: data[:points]
+  )
+end
+
+# Round 3 in voting
+rock_round3 = Round.create!(
+  league: rock_league,
+  round_number: 3,
+  theme: "90s Alternative",
+  description: "The golden age of alternative rock",
+  status: :voting,
+  submission_deadline: 4.days.ago,
+  voting_deadline: 2.days.from_now
+)
+
+rock3_submissions = [
+  { user: diana, youtube_video_id: "vabnZ9-ex7o", song_title: "Smells Like Teen Spirit", artist_name: "Nirvana" },
+  { user: alice, youtube_video_id: "tkbgtVFlyCQ", song_title: "Zombie", artist_name: "The Cranberries" },
+  { user: bob, youtube_video_id: "RbtPXFlZlHg", song_title: "Killing in the Name", artist_name: "Rage Against the Machine" },
+  { user: charlie, youtube_video_id: "n4zRe_wvJw8", song_title: "Black Hole Sun", artist_name: "Soundgarden" },
+  { user: evan, youtube_video_id: "3qVPNONdF58", song_title: "Basket Case", artist_name: "Green Day" }
+]
+
+rock3_subs = rock3_submissions.map do |data|
+  Submission.create!(
+    round: rock_round3,
+    user: data[:user],
+    youtube_video_id: data[:youtube_video_id],
+    song_title: data[:song_title],
+    artist_name: data[:artist_name],
+    thumbnail_url: "https://i.ytimg.com/vi/#{data[:youtube_video_id]}/hqdefault.jpg",
+    duration_seconds: 220 + rand(80),
+    points_received: 0
+  )
+end
+
+# Some votes cast (voting in progress)
+[
+  { voter: diana, votes: { alice => 4, bob => 5, charlie => 2, evan => 1 } },
+  { voter: bob, votes: { diana => 3, alice => 4, charlie => 3, evan => 2 } }
+].each do |vote_data|
+  vote_data[:votes].each do |submitter, points|
+    submission = rock3_subs.find { |s| s.user == submitter }
+    Vote.create!(user: vote_data[:voter], submission: submission, points: points)
+    submission.increment!(:points_received, points)
+  end
+end
+
+puts "Created Rock Classics with 2 COMPLETED rounds and 1 VOTING round"
+
 puts ""
 puts "=" * 50
 puts "SEED DATA COMPLETE"
