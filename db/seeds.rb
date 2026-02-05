@@ -1,7 +1,10 @@
 # Skip if seed data already exists (makes it safe to run multiple times)
-if User.exists?(email: "alice@example.com")
+if League.exists?(name: "Test League")
   puts "Seed data already exists, skipping..."
 else
+
+# Clean up any partial seed data
+User.where(email: %w[alice@example.com bob@example.com charlie@example.com diana@example.com evan@example.com]).destroy_all
 
 # Clear existing data in development
 if Rails.env.development?
