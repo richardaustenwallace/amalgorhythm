@@ -1,3 +1,8 @@
+# Skip if seed data already exists (makes it safe to run multiple times)
+if User.exists?(email: "alice@example.com")
+  puts "Seed data already exists, skipping..."
+else
+
 # Clear existing data in development
 if Rails.env.development?
   puts "Clearing existing data..."
@@ -397,3 +402,4 @@ puts "Invite Code: #{test_league.invite_code}"
 puts ""
 puts "Round 1 is in VOTING phase with 5 submissions - ready to test!"
 puts ""
+end
