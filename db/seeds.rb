@@ -455,6 +455,54 @@ VotingCompletion.create!(user: bob, round: almost_round, completed_at: 30.minute
 
 puts "Created Almost Done with 1 round - waiting on CHARLIE to vote and trigger auto-finalize!"
 
+# ============================================
+# League 6: "Ready for Voting" - submissions complete, ready to start voting
+# ============================================
+puts "\nCreating Ready for Voting League..."
+
+ready_league = League.create!(
+  name: "Ready for Voting",
+  description: "Test league for playlist creation - change status to voting to create playlist!",
+  creator: diana,
+  public: false,
+  points_per_voter: 10,
+  bonus_for_winner: 3
+)
+
+Membership.create!(user: diana, league: ready_league, role: :admin, total_points: 0)
+Membership.create!(user: alice, league: ready_league, role: :member, total_points: 0)
+Membership.create!(user: bob, league: ready_league, role: :member, total_points: 0)
+
+# Round in submission phase with all submissions in - ready to move to voting
+ready_round = Round.create!(
+  league: ready_league,
+  round_number: 1,
+  theme: "Playlist Creation Test",
+  description: "All submissions are in! Log in as diana (admin) and change status to 'voting' to trigger playlist creation.",
+  status: :submission,
+  submission_deadline: 1.day.from_now,
+  voting_deadline: 5.days.from_now
+)
+
+[
+  { user: diana, youtube_video_id: "fJ9rUzIMcZQ", song_title: "Bohemian Rhapsody", artist_name: "Queen" },
+  { user: alice, youtube_video_id: "hTWKbfoikeg", song_title: "Smells Like Teen Spirit", artist_name: "Nirvana" },
+  { user: bob, youtube_video_id: "btPJPFnesV4", song_title: "Eye of the Tiger", artist_name: "Survivor" }
+].each do |data|
+  Submission.create!(
+    round: ready_round,
+    user: data[:user],
+    youtube_video_id: data[:youtube_video_id],
+    song_title: data[:song_title],
+    artist_name: data[:artist_name],
+    thumbnail_url: "https://i.ytimg.com/vi/#{data[:youtube_video_id]}/hqdefault.jpg",
+    duration_seconds: 200 + rand(100),
+    points_received: 0
+  )
+end
+
+puts "Created Ready for Voting with 1 round in SUBMISSION phase - change to VOTING to create playlist!"
+
 puts ""
 puts "=" * 50
 puts "SEED DATA COMPLETE"

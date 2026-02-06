@@ -8,6 +8,8 @@ class Round < ApplicationRecord
   validates :theme, presence: true
   validates :round_number, presence: true, uniqueness: { scope: :league_id }
 
+  after_update :create_playlist_on_voting_start, if: :status_changed_to_voting?
+
   scope :active, -> { where(status: [ :submission, :voting ]) }
   scope :by_round_number, -> { order(round_number: :asc) }
 
@@ -48,7 +50,6 @@ class Round < ApplicationRecord
       end
 
       update!(status: :completed)
-      create_youtube_playlist
     end
   end
 
@@ -57,7 +58,7 @@ class Round < ApplicationRecord
     return if submissions.empty?
 
     result = YoutubePlaylistService.new.create_round_playlist(self)
-    update!(
+    update_columns(
       youtube_playlist_id: result[:playlist_id],
       youtube_playlist_url: result[:playlist_url]
     )
@@ -65,5 +66,15 @@ class Round < ApplicationRecord
     Rails.logger.error("Failed to create YouTube playlist for round #{id}: #{e.message}")
   rescue StandardError => e
     Rails.logger.error("Unexpected error creating YouTube playlist for round #{id}: #{e.message}")
+  end
+
+  private
+
+  def status_changed_to_voting?
+    saved_change_to_status? && voting?
+  end
+
+  def create_playlist_on_voting_start
+    create_youtube_playlist
   end
 end
