@@ -23,7 +23,7 @@ gem "redis", ">= 4.0.1"
 # Connection pool - need version compatible with Ruby 3.3
 gem "connection_pool", ">= 2.5"
 # Background job processing
-gem "sidekiq", "~> 7.3"
+gem "sidekiq", "~> 8.1"
 # Authentication
 gem "devise"
 
