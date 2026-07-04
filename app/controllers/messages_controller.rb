@@ -9,7 +9,7 @@ class MessagesController < ApplicationController
 
     if @message.save
       broadcast_message(@message)
-      head :ok
+      render html: render_message(@message).html_safe
     else
       head :unprocessable_entity
     end
@@ -46,9 +46,11 @@ class MessagesController < ApplicationController
   end
 
   def render_message(message)
+    # Rendered without any viewer context — the partial is identical for
+    # every subscriber, and ownership styling happens client-side.
     ApplicationController.renderer.render(
       partial: "messages/message",
-      locals: { message: message, current_user: current_user }
+      locals: { message: message }
     )
   end
 end

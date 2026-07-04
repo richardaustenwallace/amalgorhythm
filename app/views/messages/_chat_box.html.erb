@@ -2,7 +2,8 @@
 <div class="card flex flex-col h-[400px] sm:h-[500px]"
      data-controller="chat"
      data-chat-room-type-value="<%= room_type %>"
-     data-chat-room-id-value="<%= messageable.id %>">
+     data-chat-room-id-value="<%= messageable.id %>"
+     data-chat-current-user-id-value="<%= current_user.id %>">
 
   <div class="p-3 sm:p-4 border-b border-gray-100 flex items-center gap-2">
     <svg class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -20,12 +21,13 @@
       </div>
     <% else %>
       <% messages.each do |message| %>
-        <%= render "messages/message", message: message, current_user: current_user %>
+        <%= render "messages/message", message: message %>
       <% end %>
     <% end %>
   </div>
 
   <div class="p-3 sm:p-4 border-t border-gray-100">
+    <p class="hidden text-sm text-red-600 mb-2" data-chat-target="error"></p>
     <form data-action="submit->chat#send" class="flex gap-2">
       <input type="text"
              data-chat-target="input"

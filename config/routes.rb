@@ -30,6 +30,7 @@ Rails.application.routes.draw do
         post :submit
       end
     end
+    resources :messages, only: [ :create ]
   end
 
   # Join via invite code
