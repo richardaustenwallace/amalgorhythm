@@ -8,7 +8,7 @@ class Round < ApplicationRecord
   validates :theme, presence: true
   validates :round_number, presence: true, uniqueness: { scope: :league_id }
 
-  after_update :create_playlist_on_voting_start, if: :status_changed_to_voting?
+  after_update :create_youtube_playlist, if: :status_changed_to_voting?
 
   scope :active, -> { where(status: [ :submission, :voting ]) }
   scope :by_round_number, -> { order(round_number: :asc) }

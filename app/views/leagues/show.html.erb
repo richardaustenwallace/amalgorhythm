@@ -6,11 +6,11 @@
         <%= @league.public? ? 'Public' : 'Private' %>
       </span>
     </div>
-    <p class="text-gray-600"><%= @league.description %></p>
-    <p class="text-sm text-gray-500 mt-2">
+    <p class="text-soft"><%= @league.description %></p>
+    <p class="text-sm text-faint mt-2">
       Created by <%= @league.creator.display_name || @league.creator.email %>
-      · <%= @league.points_per_voter %> points per voter
-      · <%= @league.bonus_for_winner %> bonus for winner
+      · <span class="font-mono"><%= @league.points_per_voter %></span> points per voter
+      · <span class="font-mono"><%= @league.bonus_for_winner %></span> bonus for winner
     </p>
   </div>
   <div class="flex flex-wrap gap-2">
@@ -32,7 +32,7 @@
     <% if @is_member && !@is_admin %>
       <%= button_to leave_league_path(@league), method: :delete,
           data: { turbo_confirm: "Are you sure you want to leave this league?" },
-          class: "btn-ghost text-red-600 hover:text-red-700 hover:bg-red-50" do %>
+          class: "btn-ghost text-danger hover:bg-danger-soft" do %>
         Leave League
       <% end %>
     <% elsif !@is_member && @league.public? %>
@@ -44,15 +44,15 @@
 <% if @is_member %>
   <!-- Invite Code Banner -->
   <% if @is_admin && !@league.public? %>
-    <div class="card p-4 mb-6 bg-amber-50 border-amber-200" data-controller="clipboard">
+    <div class="card p-4 mb-6 bg-warn-soft" data-controller="clipboard">
       <div class="flex flex-col sm:flex-row sm:items-center gap-3">
-        <svg class="w-5 h-5 text-amber-600 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <svg class="w-5 h-5 text-warn flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z"/>
         </svg>
         <div class="flex-1 min-w-0">
-          <p class="text-sm text-amber-800 mb-1">Invite Link:</p>
+          <p class="text-sm text-warn mb-1">Invite Link:</p>
           <div class="flex items-center gap-2">
-            <code data-clipboard-target="source" class="font-mono text-sm text-amber-900 bg-amber-100 px-2 py-1 rounded truncate block"><%= join_via_code_url(@league.invite_code) %></code>
+            <code data-clipboard-target="source" class="code-chip text-sm truncate block"><%= join_via_code_url(@league.invite_code) %></code>
             <button type="button" data-action="clipboard#copy" class="btn-secondary text-xs px-2 py-1 flex-shrink-0">
               <span data-clipboard-target="button">Copy</span>
             </button>
@@ -72,8 +72,13 @@
           <%= link_to league_round_path(@league, @current_round), class: "card-hover p-6 block" do %>
             <div class="flex items-start justify-between mb-3">
               <div>
-                <span class="text-sm text-gray-500">Round <%= @current_round.round_number %></span>
-                <h3 class="text-xl font-semibold text-gray-900"><%= @current_round.theme %></h3>
+                <span class="text-sm text-faint flex items-center gap-1.5">
+                  <% if @current_round.submission? || @current_round.voting? %>
+                    <span class="eq"><span></span><span></span><span></span></span>
+                  <% end %>
+                  Round <span class="font-mono"><%= @current_round.round_number %></span>
+                </span>
+                <h3 class="text-xl font-display font-semibold text-ink tracking-tight"><%= @current_round.theme %></h3>
               </div>
               <span class="badge-<%= case @current_round.status
                   when 'pending' then 'gray'
@@ -84,24 +89,24 @@
                 <%= @current_round.status.capitalize %>
               </span>
             </div>
-            <p class="text-gray-600 mb-4"><%= @current_round.description %></p>
-            <div class="flex items-center gap-4 text-sm text-gray-500">
+            <p class="text-soft mb-4"><%= @current_round.description %></p>
+            <div class="flex items-center gap-4 text-sm text-faint">
               <% if @current_round.submission? && @current_round.submission_deadline %>
                 <span class="flex items-center gap-1.5">
                   <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
                   </svg>
-                  Submissions due <%= @current_round.submission_deadline.strftime("%b %d, %l:%M %p") %>
+                  Submissions due <span class="font-mono"><%= @current_round.submission_deadline.strftime("%b %d, %l:%M %p") %></span>
                 </span>
               <% elsif @current_round.voting? && @current_round.voting_deadline %>
                 <span class="flex items-center gap-1.5">
                   <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
                   </svg>
-                  Voting ends <%= @current_round.voting_deadline.strftime("%b %d, %l:%M %p") %>
+                  Voting ends <span class="font-mono"><%= @current_round.voting_deadline.strftime("%b %d, %l:%M %p") %></span>
                 </span>
               <% end %>
-              <span><%= @current_round.submissions.count %> submissions</span>
+              <span><span class="font-mono"><%= @current_round.submissions.count %></span> submissions</span>
             </div>
           <% end %>
         <% else %>
@@ -130,9 +135,9 @@
               <%= link_to league_round_path(@league, round), class: "card-hover p-4 flex items-center justify-between" do %>
                 <div class="flex items-center gap-3">
                   <span class="rank-default text-xs"><%= round.round_number %></span>
-                  <span class="font-medium text-gray-900"><%= round.theme %></span>
+                  <span class="font-medium text-ink"><%= round.theme %></span>
                 </div>
-                <span class="text-sm text-gray-500"><%= round.submissions.count %> submissions</span>
+                <span class="text-sm text-faint"><span class="font-mono"><%= round.submissions.count %></span> submissions</span>
               <% end %>
             <% end %>
           </div>
@@ -144,11 +149,11 @@
     <div class="space-y-6">
       <!-- Leaderboard -->
       <div class="card">
-        <div class="p-4 border-b border-gray-100">
-          <h2 class="font-semibold text-gray-900">Leaderboard</h2>
+        <div class="p-4 border-b border-edge">
+          <h2 class="font-display font-semibold text-ink tracking-tight">Leaderboard</h2>
         </div>
         <% if @leaderboard.any? %>
-          <div class="divide-y divide-gray-50">
+          <div class="divide-y divide-edge">
             <% @leaderboard.each_with_index do |membership, index| %>
               <div class="flex items-center gap-3 p-4">
                 <span class="<%= case index
@@ -160,23 +165,23 @@
                   <%= index + 1 %>
                 </span>
                 <div class="flex-1 min-w-0">
-                  <p class="font-medium text-gray-900 truncate"><%= membership.user.display_name || membership.user.email.split('@').first %></p>
+                  <p class="font-medium text-ink truncate"><%= membership.user.display_name || membership.user.email.split('@').first %></p>
                 </div>
-                <span class="font-semibold text-gray-900"><%= membership.total_points %></span>
+                <span class="font-mono font-semibold text-ink"><%= membership.total_points %></span>
               </div>
             <% end %>
           </div>
         <% else %>
-          <p class="p-4 text-sm text-gray-500 text-center">No scores yet</p>
+          <p class="p-4 text-sm text-faint text-center">No scores yet</p>
         <% end %>
       </div>
 
       <!-- Members -->
       <div class="card">
-        <div class="p-4 border-b border-gray-100 flex items-center justify-between">
-          <h2 class="font-semibold text-gray-900">Members (<%= @league.members.count %>)</h2>
+        <div class="p-4 border-b border-edge flex items-center justify-between">
+          <h2 class="font-display font-semibold text-ink tracking-tight">Members (<span class="font-mono"><%= @league.members.count %></span>)</h2>
           <% if @is_admin %>
-            <%= link_to members_league_path(@league), class: "text-xs text-indigo-600 hover:text-indigo-700" do %>
+            <%= link_to members_league_path(@league), class: "text-xs text-accent hover:text-accent-hover" do %>
               Manage
             <% end %>
           <% end %>
@@ -184,8 +189,8 @@
         <div class="p-4">
           <div class="flex flex-wrap gap-2">
             <% @league.memberships.includes(:user).each do |membership| %>
-              <span class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-gray-100 rounded-full text-sm">
-                <span class="w-2 h-2 rounded-full <%= membership.admin? ? 'bg-indigo-500' : 'bg-gray-400' %>"></span>
+              <span class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-surface-2 rounded-full text-sm">
+                <span class="w-2 h-2 rounded-full <%= membership.admin? ? 'bg-accent' : 'bg-edge-strong' %>"></span>
                 <%= membership.user.display_name || membership.user.email.split('@').first %>
               </span>
             <% end %>
@@ -196,17 +201,17 @@
       <!-- League Chat -->
       <%= link_to chat_league_path(@league), class: "card card-hover p-4 flex items-center justify-between group" do %>
         <div class="flex items-center gap-3">
-          <div class="w-10 h-10 bg-indigo-100 rounded-full flex items-center justify-center">
-            <svg class="w-5 h-5 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <div class="w-10 h-10 bg-accent-soft rounded-full flex items-center justify-center">
+            <svg class="w-5 h-5 text-accent" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/>
             </svg>
           </div>
           <div>
-            <h2 class="font-semibold text-gray-900">League Chat</h2>
-            <p class="text-sm text-gray-500"><%= @message_count %> messages</p>
+            <h2 class="font-display font-semibold text-ink tracking-tight">League Chat</h2>
+            <p class="text-sm text-faint"><span class="font-mono"><%= @message_count %></span> messages</p>
           </div>
         </div>
-        <svg class="w-5 h-5 text-gray-400 group-hover:text-indigo-600 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <svg class="w-5 h-5 text-faint group-hover:text-accent transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
         </svg>
       <% end %>

@@ -1,13 +1,13 @@
 <%= form_with model: league, class: "space-y-6" do |f| %>
   <% if league.errors.any? %>
-    <div class="p-4 bg-red-50 border border-red-200 rounded-lg">
-      <div class="flex items-center gap-2 text-red-800 font-medium mb-2">
+    <div class="p-4 bg-danger-soft border border-edge rounded-xl">
+      <div class="flex items-center gap-2 text-danger font-medium mb-2">
         <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
           <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clip-rule="evenodd"/>
         </svg>
         Please fix the following errors:
       </div>
-      <ul class="list-disc list-inside text-sm text-red-700">
+      <ul class="list-disc list-inside text-sm text-danger">
         <% league.errors.full_messages.each do |message| %>
           <li><%= message %></li>
         <% end %>
@@ -26,26 +26,26 @@
   </div>
 
   <div class="flex items-center gap-3">
-    <%= f.check_box :public, class: "w-5 h-5 text-indigo-600 rounded border-gray-300 focus:ring-indigo-500" %>
-    <%= f.label :public, class: "text-gray-700" do %>
+    <%= f.check_box :public, class: "w-5 h-5 text-accent rounded border-edge-strong focus:ring-accent" %>
+    <%= f.label :public, class: "text-soft" do %>
       <span class="font-medium">Public league</span>
-      <span class="text-gray-500 text-sm ml-1">— anyone can join without an invite code</span>
+      <span class="text-faint text-sm ml-1">— anyone can join without an invite code</span>
     <% end %>
   </div>
 
   <div class="card p-5">
-    <h3 class="font-medium text-gray-900 mb-4">Scoring Settings</h3>
+    <h3 class="font-medium text-ink mb-4">Scoring Settings</h3>
     <div class="grid sm:grid-cols-2 gap-4">
       <div>
         <%= f.label :points_per_voter, "Points per voter", class: "label" %>
-        <%= f.number_field :points_per_voter, min: 1, max: 100, class: "input" %>
-        <p class="text-xs text-gray-500 mt-1.5">Points each member can distribute per round</p>
+        <%= f.number_field :points_per_voter, min: 1, max: 100, class: "input font-mono" %>
+        <p class="text-xs text-faint mt-1.5">Points each member can distribute per round</p>
       </div>
 
       <div>
         <%= f.label :bonus_for_winner, "Bonus for round winner", class: "label" %>
-        <%= f.number_field :bonus_for_winner, min: 0, max: 50, class: "input" %>
-        <p class="text-xs text-gray-500 mt-1.5">Extra points awarded to round winners</p>
+        <%= f.number_field :bonus_for_winner, min: 0, max: 50, class: "input font-mono" %>
+        <p class="text-xs text-faint mt-1.5">Extra points awarded to round winners</p>
       </div>
     </div>
   </div>

@@ -57,11 +57,11 @@ test_league = League.create!(
 puts "League invite code: #{test_league.invite_code}"
 
 # Add all users as members (Alice as admin, others as members)
-Membership.create!(user: alice, league: test_league, role: :admin, total_points: 0)
-Membership.create!(user: bob, league: test_league, role: :member, total_points: 0)
-Membership.create!(user: charlie, league: test_league, role: :member, total_points: 0)
-Membership.create!(user: diana, league: test_league, role: :member, total_points: 0)
-Membership.create!(user: evan, league: test_league, role: :member, total_points: 0)
+Membership.create!(user: alice, league: test_league, role: :admin)
+Membership.create!(user: bob, league: test_league, role: :member)
+Membership.create!(user: charlie, league: test_league, role: :member)
+Membership.create!(user: diana, league: test_league, role: :member)
+Membership.create!(user: evan, league: test_league, role: :member)
 
 puts "Added #{test_league.members.count} members to Test League"
 
@@ -210,10 +210,10 @@ indie_league = League.create!(
   bonus_for_winner: 5
 )
 
-Membership.create!(user: charlie, league: indie_league, role: :admin, total_points: 0)
-Membership.create!(user: alice, league: indie_league, role: :member, total_points: 0)
-Membership.create!(user: bob, league: indie_league, role: :member, total_points: 0)
-Membership.create!(user: evan, league: indie_league, role: :member, total_points: 0)
+Membership.create!(user: charlie, league: indie_league, role: :admin)
+Membership.create!(user: alice, league: indie_league, role: :member)
+Membership.create!(user: bob, league: indie_league, role: :member)
+Membership.create!(user: evan, league: indie_league, role: :member)
 
 # Round ready to be finalized (voting complete)
 voting_complete_round = Round.create!(

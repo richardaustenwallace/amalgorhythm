@@ -30,11 +30,7 @@ class RoundsController < ApplicationController
     @submissions = @round.submissions.includes(:user, :votes)
     @my_submission = @round.submissions.find_by(user: current_user)
     @query = params[:q]
-    @search_results = []
-
-    if @query.present?
-      @search_results = YoutubeService.new.search(@query)
-    end
+    @search_results = @query.present? ? YoutubeService.new.search(@query) : []
 
     respond_to do |format|
       format.turbo_stream

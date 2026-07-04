@@ -87,8 +87,8 @@ export default class extends Controller {
 
     const bubble = el.querySelector(".chat-message-bubble")
     if (bubble) {
-      bubble.classList.remove("bg-gray-100", "text-gray-800")
-      bubble.classList.add("bg-indigo-500", "text-white")
+      bubble.classList.remove("bg-surface-2", "text-ink")
+      bubble.classList.add("bg-accent", "text-on-accent")
     }
   }
 

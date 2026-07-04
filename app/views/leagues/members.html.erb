@@ -1,7 +1,7 @@
 <div class="max-w-2xl mx-auto">
   <!-- Breadcrumb -->
   <div class="mb-4">
-    <%= link_to @league, class: "text-sm text-gray-500 hover:text-gray-700 flex items-center gap-1" do %>
+    <%= link_to @league, class: "text-sm text-faint hover:text-ink flex items-center gap-1" do %>
       <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/>
       </svg>
@@ -11,28 +11,28 @@
 
   <div class="page-header">
     <h1 class="page-title">Manage Members</h1>
-    <p class="page-subtitle"><%= @memberships.count %> members in <%= @league.name %></p>
+    <p class="page-subtitle"><span class="font-mono"><%= @memberships.count %></span> members in <%= @league.name %></p>
   </div>
 
-  <div class="card divide-y divide-gray-100">
+  <div class="card divide-y divide-edge">
     <% @memberships.each do |membership| %>
       <div class="p-4 flex items-center gap-4">
         <!-- Avatar placeholder -->
-        <div class="w-10 h-10 rounded-full bg-gray-200 flex items-center justify-center flex-shrink-0">
-          <span class="text-gray-600 font-medium">
+        <div class="w-10 h-10 rounded-full bg-surface-2 flex items-center justify-center flex-shrink-0">
+          <span class="text-soft font-medium">
             <%= (membership.user.display_name || membership.user.email)[0].upcase %>
           </span>
         </div>
 
         <!-- User info -->
         <div class="flex-1 min-w-0">
-          <p class="font-medium text-gray-900 truncate">
+          <p class="font-medium text-ink truncate">
             <%= membership.user.display_name || membership.user.email.split('@').first %>
             <% if membership.user_id == current_user.id %>
-              <span class="text-xs text-gray-500">(you)</span>
+              <span class="text-xs text-faint">(you)</span>
             <% end %>
           </p>
-          <p class="text-sm text-gray-500 truncate"><%= membership.user.email %></p>
+          <p class="text-sm text-faint truncate"><%= membership.user.email %></p>
         </div>
 
         <!-- Role badge -->
@@ -49,18 +49,18 @@
                     method: :patch,
                     params: { role: 'member' },
                     data: { turbo_confirm: "Demote #{membership.user.display_name || membership.user.email} to member?" },
-                    class: "text-sm text-gray-600 hover:text-gray-900 px-2 py-1 rounded hover:bg-gray-100" do %>
+                    class: "text-sm text-soft hover:text-ink px-2 py-1 rounded hover:bg-surface-2" do %>
                   Demote
                 <% end %>
               <% else %>
-                <span class="text-xs text-gray-400">Last admin</span>
+                <span class="text-xs text-faint">Last admin</span>
               <% end %>
             <% else %>
               <%= button_to league_membership_path(@league, membership),
                   method: :patch,
                   params: { role: 'admin' },
                   data: { turbo_confirm: "Make #{membership.user.display_name || membership.user.email} an admin?" },
-                  class: "text-sm text-indigo-600 hover:text-indigo-700 px-2 py-1 rounded hover:bg-indigo-50" do %>
+                  class: "text-sm text-accent hover:text-accent-hover px-2 py-1 rounded hover:bg-accent-soft" do %>
                 Make Admin
               <% end %>
             <% end %>
@@ -69,7 +69,7 @@
               <%= button_to league_membership_path(@league, membership),
                   method: :delete,
                   data: { turbo_confirm: "Remove #{membership.user.display_name || membership.user.email} from the league? This cannot be undone." },
-                  class: "text-sm text-red-600 hover:text-red-700 px-2 py-1 rounded hover:bg-red-50" do %>
+                  class: "text-sm text-danger px-2 py-1 rounded hover:bg-danger-soft" do %>
                 Remove
               <% end %>
             <% end %>

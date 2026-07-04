@@ -1,6 +1,6 @@
 <% if user_signed_in? %>
   <div class="page-header">
-    <h1 class="page-title">Welcome back, <%= current_user.display_name || current_user.email.split('@').first %>!</h1>
+    <h1 class="page-title font-display tracking-tight">Welcome back, <%= current_user.display_name || current_user.email.split('@').first %>!</h1>
     <p class="page-subtitle">Ready to discover and share some great music?</p>
   </div>
 
@@ -24,28 +24,28 @@
     <div class="section">
       <div class="flex justify-between items-center mb-4">
         <h2 class="section-title">Your Leagues</h2>
-        <%= link_to "View all", leagues_path, class: "text-sm text-indigo-600 hover:text-indigo-700 font-medium" %>
+        <%= link_to "View all", leagues_path, class: "text-sm text-accent hover:text-accent-hover font-medium" %>
       </div>
       <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
         <% my_leagues.each do |league| %>
           <%= link_to league, class: "card-hover p-5 block" do %>
             <div class="flex items-start justify-between mb-3">
-              <h3 class="font-semibold text-gray-900"><%= league.name %></h3>
+              <h3 class="font-semibold text-ink"><%= league.name %></h3>
               <span class="<%= league.public? ? 'badge-green' : 'badge-gray' %>">
                 <%= league.public? ? 'Public' : 'Private' %>
               </span>
             </div>
-            <p class="text-sm text-gray-500 mb-3"><%= league.members.count %> members</p>
+            <p class="text-sm text-faint mb-3"><%= league.members.count %> members</p>
             <% if league.current_round %>
               <div class="flex items-center gap-2 text-sm">
-                <span class="status-dot-active"></span>
-                <span class="text-gray-600"><%= league.current_round.theme %></span>
+                <span class="eq"><span></span><span></span><span></span></span>
+                <span class="text-soft"><%= league.current_round.theme %></span>
                 <span class="badge-<%= league.current_round.status == 'submission' ? 'blue' : 'purple' %>">
                   <%= league.current_round.status.capitalize %>
                 </span>
               </div>
             <% else %>
-              <p class="text-sm text-gray-400">No active round</p>
+              <p class="text-sm text-faint">No active round</p>
             <% end %>
           <% end %>
         <% end %>
@@ -64,14 +64,14 @@
 
 <% else %>
   <!-- Landing page for logged out users -->
-  <div class="text-center py-16">
-    <div class="inline-flex items-center justify-center w-20 h-20 rounded-full bg-indigo-100 text-indigo-600 mb-6">
+  <div class="text-center py-20 sm:py-28">
+    <div class="inline-flex items-center justify-center w-20 h-20 rounded-full bg-accent text-on-accent mb-8">
       <svg class="w-10 h-10" viewBox="0 0 24 24" fill="currentColor">
         <path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z"/>
       </svg>
     </div>
-    <h1 class="text-4xl sm:text-5xl font-bold text-gray-900 mb-4">Amalgorhythm</h1>
-    <p class="text-xl text-gray-600 mb-8 max-w-2xl mx-auto">
+    <h1 class="text-5xl sm:text-7xl font-bold font-display tracking-tight text-ink mb-6">Amalgo<span class="text-accent">rhythm</span></h1>
+    <p class="text-xl text-soft mb-10 max-w-2xl mx-auto">
       Compete with friends by submitting songs that match themed rounds, then vote on each other's picks.
     </p>
     <div class="flex flex-wrap justify-center gap-4">
@@ -79,33 +79,33 @@
       <%= link_to "Sign In", new_user_session_path, class: "btn-secondary text-lg px-8 py-3" %>
     </div>
 
-    <div class="mt-20 grid sm:grid-cols-3 gap-8 text-left max-w-4xl mx-auto">
+    <div class="mt-24 grid sm:grid-cols-3 gap-8 text-left max-w-4xl mx-auto">
       <div class="card p-6">
-        <div class="w-12 h-12 rounded-lg bg-blue-100 text-blue-600 flex items-center justify-center mb-4">
+        <div class="w-12 h-12 rounded-xl bg-accent-soft text-accent flex items-center justify-center mb-4">
           <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"/>
           </svg>
         </div>
-        <h3 class="font-semibold text-lg mb-2">Create Leagues</h3>
-        <p class="text-gray-600 text-sm">Invite your friends to join private leagues or discover public competitions.</p>
+        <h3 class="font-semibold font-display tracking-tight text-ink text-lg mb-2">Create Leagues</h3>
+        <p class="text-soft text-sm">Invite your friends to join private leagues or discover public competitions.</p>
       </div>
       <div class="card p-6">
-        <div class="w-12 h-12 rounded-lg bg-purple-100 text-purple-600 flex items-center justify-center mb-4">
+        <div class="w-12 h-12 rounded-xl bg-success-soft text-success flex items-center justify-center mb-4">
           <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zM9 10l12-3"/>
           </svg>
         </div>
-        <h3 class="font-semibold text-lg mb-2">Submit Songs</h3>
-        <p class="text-gray-600 text-sm">Search YouTube for the perfect song that matches each round's theme.</p>
+        <h3 class="font-semibold font-display tracking-tight text-ink text-lg mb-2">Submit Songs</h3>
+        <p class="text-soft text-sm">Search YouTube for the perfect song that matches each round's theme.</p>
       </div>
       <div class="card p-6">
-        <div class="w-12 h-12 rounded-lg bg-amber-100 text-amber-600 flex items-center justify-center mb-4">
+        <div class="w-12 h-12 rounded-xl bg-warn-soft text-warn flex items-center justify-center mb-4">
           <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z"/>
           </svg>
         </div>
-        <h3 class="font-semibold text-lg mb-2">Vote & Win</h3>
-        <p class="text-gray-600 text-sm">Listen to submissions, distribute your points, and climb the leaderboard.</p>
+        <h3 class="font-semibold font-display tracking-tight text-ink text-lg mb-2">Vote & Win</h3>
+        <p class="text-soft text-sm">Listen to submissions, distribute your points, and climb the leaderboard.</p>
       </div>
     </div>
   </div>
