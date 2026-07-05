@@ -1,7 +1,8 @@
 <div class="min-h-[80vh] flex items-center justify-center px-4">
   <div class="w-full max-w-md">
     <div class="text-center mb-8">
-      <h1 class="font-display tracking-tight text-3xl font-bold text-ink">Edit <%= resource_name.to_s.humanize %></h1>
+      <h1 class="font-display tracking-tight text-3xl font-bold text-ink">Your account</h1>
+      <p class="mt-2 text-soft text-sm">Change your username, email, or password</p>
     </div>
 
     <div class="card p-6 sm:p-8">
@@ -9,8 +10,14 @@
         <%= render "devise/shared/error_messages", resource: resource %>
 
         <div>
+          <%= f.label :display_name, "Username", class: "label" %>
+          <%= f.text_field :display_name, autofocus: true, autocomplete: "username", maxlength: 30, placeholder: "How other players see you", class: "input" %>
+          <p class="text-xs text-faint mt-1">Shown in chat and on leaderboards. Must be unique.</p>
+        </div>
+
+        <div>
           <%= f.label :email, class: "label" %>
-          <%= f.email_field :email, autofocus: true, autocomplete: "email", class: "input" %>
+          <%= f.email_field :email, autocomplete: "email", class: "input" %>
         </div>
 
         <% if devise_mapping.confirmable? && resource.pending_reconfirmation? %>
@@ -36,7 +43,7 @@
         </div>
 
         <div>
-          <%= f.submit "Update", class: "btn-primary w-full justify-center py-2.5" %>
+          <%= f.submit "Update account", class: "btn-primary w-full justify-center py-2.5" %>
         </div>
       <% end %>
 

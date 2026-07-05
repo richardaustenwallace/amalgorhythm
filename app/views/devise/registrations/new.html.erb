@@ -24,8 +24,13 @@
         <% end %>
 
         <div>
+          <%= f.label :display_name, "Username", class: "label" %>
+          <%= f.text_field :display_name, autofocus: true, autocomplete: "username", maxlength: 30, placeholder: "How other players see you", class: "input" %>
+        </div>
+
+        <div>
           <%= f.label :email, class: "label" %>
-          <%= f.email_field :email, autofocus: true, autocomplete: "email", placeholder: "you@example.com", class: "input" %>
+          <%= f.email_field :email, autocomplete: "email", placeholder: "you@example.com", class: "input" %>
         </div>
 
         <div>
