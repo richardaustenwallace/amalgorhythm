@@ -17,12 +17,7 @@
   <div class="card divide-y divide-edge">
     <% @memberships.each do |membership| %>
       <div class="p-4 flex items-center gap-4">
-        <!-- Avatar placeholder -->
-        <div class="w-10 h-10 rounded-full bg-surface-2 flex items-center justify-center flex-shrink-0">
-          <span class="text-soft font-medium">
-            <%= (membership.user.display_name || membership.user.email)[0].upcase %>
-          </span>
-        </div>
+        <%= render "shared/avatar", user: membership.user, size: :md %>
 
         <!-- User info -->
         <div class="flex-1 min-w-0">

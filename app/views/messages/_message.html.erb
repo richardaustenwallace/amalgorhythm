@@ -2,9 +2,7 @@
     client-side by chat_controller.js using data-user-id. %>
 <div class="chat-message flex gap-3 py-2" data-message-id="<%= message.id %>" data-user-id="<%= message.user_id %>">
   <div class="flex-shrink-0">
-    <div class="w-8 h-8 rounded-full bg-accent-soft flex items-center justify-center text-accent text-sm font-semibold">
-      <%= message.sender_name.first.upcase %>
-    </div>
+    <%= render "shared/avatar", user: message.user, size: :sm %>
   </div>
   <div class="chat-message-content max-w-[75%]">
     <div class="chat-message-meta flex items-baseline gap-2">

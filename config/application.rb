@@ -16,6 +16,10 @@ module App
     # Common ones are `templates`, `generators`, or `middleware`, for example.
     config.autoload_lib(ignore: %w[assets tasks])
 
+    # Avatar images use ActiveStorage variants processed with libvips via
+    # the image_processing gem (Rails default processor is :vips).
+    # Dockerfile.dev installs libvips for development.
+
     # Configuration for the application, engines, and railties goes here.
     #
     # These settings can be overridden in specific environments using the files

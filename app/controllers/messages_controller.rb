@@ -47,8 +47,12 @@ class MessagesController < ApplicationController
 
   def render_message(message)
     # Rendered without any viewer context — the partial is identical for
-    # every subscriber, and ownership styling happens client-side.
-    ApplicationController.renderer.render(
+    # every subscriber, and ownership styling happens client-side. The
+    # renderer needs the real host or avatar URLs point at example.org.
+    ApplicationController.renderer.new(
+      http_host: request.host_with_port,
+      https: request.ssl?
+    ).render(
       partial: "messages/message",
       locals: { message: message }
     )

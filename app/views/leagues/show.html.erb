@@ -164,6 +164,7 @@
                     end %>">
                   <%= index + 1 %>
                 </span>
+                <%= render "shared/avatar", user: membership.user, size: :sm %>
                 <div class="flex-1 min-w-0">
                   <p class="font-medium text-ink truncate"><%= membership.user.display_name || membership.user.email.split('@').first %></p>
                 </div>

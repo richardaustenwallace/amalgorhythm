@@ -6,6 +6,19 @@ local:
   service: Disk
   root: <%= Rails.root.join("storage") %>
 
+# Cloudflare R2 (S3-compatible, free 10 GB tier) — the plan for persistent
+# avatar storage in production. To activate: create a bucket + API token at
+# dash.cloudflare.com, add `gem "aws-sdk-s3", require: false` to the Gemfile,
+# set the env vars on Render, uncomment this block, and change
+# config.active_storage.service to :cloudflare in production.rb.
+# cloudflare:
+#   service: S3
+#   endpoint: https://<ACCOUNT_ID>.r2.cloudflarestorage.com
+#   access_key_id: <%= ENV["R2_ACCESS_KEY_ID"] %>
+#   secret_access_key: <%= ENV["R2_SECRET_ACCESS_KEY"] %>
+#   region: auto
+#   bucket: amalgorhythm-avatars
+
 # Use bin/rails credentials:edit to set the AWS secrets (as aws:access_key_id|secret_access_key)
 # amazon:
 #   service: S3
