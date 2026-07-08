@@ -1,6 +1,6 @@
 class LeaguesController < ApplicationController
   before_action :authenticate_user!, except: [ :join_via_code ]
-  before_action :set_league, only: [ :show, :edit, :update, :destroy, :join, :leave, :chat ]
+  before_action :set_league, only: [ :show, :edit, :update, :destroy, :join, :leave, :chat, :members ]
   before_action :require_membership, only: [ :chat ]
   before_action :require_admin, only: [ :edit, :update, :destroy, :members ]
 
