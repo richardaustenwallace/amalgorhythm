@@ -33,6 +33,14 @@ Rails.application.routes.draw do
     resources :messages, only: [ :create ]
   end
 
+  # Site admin
+  namespace :admin do
+    resources :users, only: [ :index ] do
+      post :impersonate, on: :member
+    end
+    delete "impersonation", to: "users#stop_impersonating", as: :stop_impersonating
+  end
+
   # Join via invite code
   get "join/:invite_code", to: "leagues#join_via_code", as: :join_via_code
   # Define your application routes per the DSL in https://guides.rubyonrails.org/routing.html

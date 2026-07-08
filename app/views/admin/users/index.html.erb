@@ -1,0 +1,35 @@
+<% content_for :title, "Admin · Users" %>
+
+<div class="max-w-2xl mx-auto">
+  <div class="page-header">
+    <h1 class="page-title">Users</h1>
+    <p class="page-subtitle"><span class="font-mono"><%= @users.count %></span> accounts — sign in as any of them to see the app through their eyes</p>
+  </div>
+
+  <div class="card divide-y divide-edge">
+    <% @users.each do |user| %>
+      <div class="p-4 flex items-center gap-4">
+        <%= render "shared/avatar", user: user, size: :md %>
+
+        <div class="flex-1 min-w-0">
+          <p class="font-medium text-ink truncate">
+            <%= user.display_name.presence || user.email.split("@").first %>
+            <% if user == current_user %>
+              <span class="text-xs text-faint">(you)</span>
+            <% end %>
+          </p>
+          <p class="text-sm text-faint truncate"><%= user.email %></p>
+        </div>
+
+        <% if user.site_admin? %>
+          <span class="badge-purple flex-shrink-0">Site admin</span>
+        <% end %>
+
+        <% unless user == current_user %>
+          <%= button_to "Sign in as", impersonate_admin_user_path(user),
+              class: "btn-secondary text-sm flex-shrink-0" %>
+        <% end %>
+      </div>
+    <% end %>
+  </div>
+</div>

@@ -521,3 +521,10 @@ puts ""
 puts "Round 1 is in VOTING phase with 5 submissions - ready to test!"
 puts ""
 end
+
+# Site admins — runs on every seed (including production deploys), after the
+# guard above, so it promotes accounts whether or not seed data was created.
+site_admin_emails = [ "rwallace@gmail.com" ]
+site_admin_emails << "alice@example.com" if Rails.env.development?
+promoted = User.where(email: site_admin_emails).update_all(site_admin: true)
+puts "Site admins ensured (#{promoted} account(s) flagged)"
